@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import "../src/settings.js";
 
-const { DEFAULT_SETTINGS, SETTING_KEYS, normalizeSettings } = globalThis.DreamingToolsSettings;
+const {
+  DEFAULT_SETTINGS, SETTING_KEYS, isAllowedKeyCode, keysClash, normalizeSettings,
+} = globalThis.DreamingToolsSettings;
 
 describe("settings", () => {
   it("supplies conservative defaults for a fresh installation", () => {
@@ -16,6 +18,9 @@ describe("settings", () => {
       revealMode: "hold",
       revealKey: "KeyS",
       revealAutoHide: 5,
+      theaterEnabled: false,
+      theaterKey: "KeyT",
+      theaterHideSidebar: false,
     });
   });
 
@@ -35,6 +40,9 @@ describe("settings", () => {
       revealMode: "press",
       revealKey: "Space",
       revealAutoHide: 7,
+      theaterEnabled: "on",
+      theaterKey: "Space",
+      theaterHideSidebar: 1,
     })).toEqual({
       difficultyEnabled: false,
       behavior: "fill-missing",
@@ -46,6 +54,9 @@ describe("settings", () => {
       revealMode: "hold",
       revealKey: "KeyS",
       revealAutoHide: 5,
+      theaterEnabled: false,
+      theaterKey: "KeyT",
+      theaterHideSidebar: false,
     });
   });
 
@@ -61,6 +72,9 @@ describe("settings", () => {
       revealMode: "toggle",
       revealKey: "KeyJ",
       revealAutoHide: 0,
+      theaterEnabled: true,
+      theaterKey: "KeyY",
+      theaterHideSidebar: true,
     })).toEqual({
       difficultyEnabled: false,
       behavior: "enhanced-everywhere",
@@ -72,6 +86,9 @@ describe("settings", () => {
       revealMode: "toggle",
       revealKey: "KeyJ",
       revealAutoHide: 0,
+      theaterEnabled: true,
+      theaterKey: "KeyY",
+      theaterHideSidebar: true,
     });
   });
 
@@ -107,5 +124,42 @@ describe("legacy Original Dreaming behavior", () => {
       ...DEFAULT_SETTINGS,
       difficultyEnabled: true,
     });
+  });
+});
+
+describe("theater and reveal keys", () => {
+  it("accepts the same keys for both: letters, digits, and punctuation only", () => {
+    for (const code of ["KeyT", "KeyS", "Digit7", "Comma", "Slash"]) {
+      expect(isAllowedKeyCode(code)).toBe(true);
+    }
+    for (const code of ["Space", "ArrowLeft", "Enter", "Escape", "Tab", "F1", "ShiftLeft", "", null, 84]) {
+      expect(isAllowedKeyCode(code)).toBe(false);
+    }
+  });
+
+  it("does not clash with the default keys", () => {
+    expect(keysClash(normalizeSettings({}))).toBe(false);
+  });
+
+  // T was a valid reveal key before theater mode existed, so an upgrade can
+  // meet a clash the user never chose. Neither key is changed behind their
+  // back; the clash is reported so the feature and the options page act on it.
+  it("keeps a stored reveal key of T and reports the clash with the default theater key", () => {
+    const settings = normalizeSettings({ revealKey: "KeyT" });
+
+    expect(settings.revealKey).toBe("KeyT");
+    expect(settings.theaterKey).toBe("KeyT");
+    expect(keysClash(settings)).toBe(true);
+  });
+
+  it("keeps an explicitly stored clash as stored", () => {
+    const settings = normalizeSettings({ revealKey: "KeyJ", theaterKey: "KeyJ" });
+
+    expect(settings).toMatchObject({ revealKey: "KeyJ", theaterKey: "KeyJ" });
+    expect(keysClash(settings)).toBe(true);
+  });
+
+  it("reports no clash once the keys differ", () => {
+    expect(keysClash(normalizeSettings({ revealKey: "KeyT", theaterKey: "KeyY" }))).toBe(false);
   });
 });

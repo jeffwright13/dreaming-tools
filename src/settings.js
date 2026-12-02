@@ -13,11 +13,15 @@
     revealMode: "hold",
     revealKey: "KeyS",
     revealAutoHide: 5,
+    theaterEnabled: false,
+    theaterKey: "KeyT",
+    theaterHideSidebar: false,
   });
-  // Reveal keys are physical key codes (KeyboardEvent.code). Only letter,
-  // digit, and punctuation keys are allowed: Space, arrows, Enter, Escape,
-  // Tab, function keys, and modifiers belong to the player and the browser.
-  const REVEAL_KEY_PATTERN =
+  // The reveal and theater keys are physical key codes (KeyboardEvent.code).
+  // Only letter, digit, and punctuation keys are allowed: Space, arrows,
+  // Enter, Escape, Tab, function keys, and modifiers belong to the player and
+  // the browser.
+  const ALLOWED_KEY_PATTERN =
     /^(Key[A-Z]|Digit[0-9]|Backquote|Backslash|BracketLeft|BracketRight|Comma|Equal|Minus|Period|Quote|Semicolon|Slash)$/;
 
   function oneOf(...values) {
@@ -25,8 +29,8 @@
     return (value) => allowed.has(value);
   }
 
-  function isRevealKeyCode(value) {
-    return typeof value === "string" && REVEAL_KEY_PATTERN.test(value);
+  function isAllowedKeyCode(value) {
+    return typeof value === "string" && ALLOWED_KEY_PATTERN.test(value);
   }
 
   const SETTING_VALIDATORS = {
@@ -38,9 +42,12 @@
     subtitlesEnabled: oneOf(true, false),
     subtitleStyle: oneOf("blur", "small-faint", "hidden"),
     revealMode: oneOf("hold", "toggle"),
-    revealKey: isRevealKeyCode,
+    revealKey: isAllowedKeyCode,
     // Seconds; 0 turns auto-hide off. Applies only in toggle mode.
     revealAutoHide: oneOf(0, 3, 5, 10),
+    theaterEnabled: oneOf(true, false),
+    theaterKey: isAllowedKeyCode,
+    theaterHideSidebar: oneOf(true, false),
   };
   // Read storage with this key list rather than with DEFAULT_SETTINGS: passing
   // defaults would make a never-stored difficultyEnabled look explicitly saved,
@@ -67,10 +74,19 @@
     );
   }
 
+  // T was a valid reveal key before theater mode existed, so a user can have
+  // a clash they never chose. Normalizing leaves both keys as stored: the
+  // reveal key keeps working, the theater key does nothing, and the options
+  // page shows the clash until the user picks another theater key.
+  function keysClash(settings) {
+    return settings.revealKey === settings.theaterKey;
+  }
+
   globalThis.DreamingToolsSettings = {
     DEFAULT_SETTINGS,
     SETTING_KEYS,
-    isRevealKeyCode,
+    isAllowedKeyCode,
+    keysClash,
     normalizeSettings,
   };
 })();

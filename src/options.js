@@ -2,7 +2,7 @@
   const {
     DEFAULT_SETTINGS,
     SETTING_KEYS,
-    isRevealKeyCode,
+    isAllowedKeyCode,
     normalizeSettings,
   } = globalThis.DreamingToolsSettings;
   const { formatKeyCode, isKeyPress, isTypingTarget } = globalThis.DreamingToolsKeys;
@@ -195,7 +195,7 @@
       return;
     }
 
-    if (!isRevealKeyCode(event.code)) {
+    if (!isAllowedKeyCode(event.code)) {
       status.textContent = `${event.code} can't be used as the reveal key. Choose a letter, digit, or punctuation key.`;
       renderPreview();
       return;
