@@ -38,7 +38,13 @@ The goal is for Dreaming's player to do the basic things YouTube's player does (
     - **Cropping (follow-up runs, same day).** In screenshots, YouTube's 16:9 poster filled the 2:1 box edge to edge with its top and bottom cut off, at both normal and theater size. The player had `ytp-fit-cover-video` in both. So Dreaming's 2:1 slot probably already crops YouTube-served video, and theater mode would only enlarge the crop. This is a visual reading of the poster only; recheck it on `video.html5-main-video` during playback.
     - **Playback (follow-up runs).** Runs that called the live suite's `youtubePlayer.play()` (Playwright's Chromium and installed Edge) appeared never to start, but that conclusion came from the wrong `<video>` element (see above) and is withdrawn. The poster and red play button in the screenshots suggest that at least one click did not start playback, but this was not established. One early run spent about 15 s in `setCaptions(true)`, which pressed `C` once while the CC state was unknown.
     - Pressing `T` with focus sent to the frame changed nothing in YouTube's player (paused, volume, fullscreen, player classes). It is inconclusive, since the video was unstarted and the probe may not have given the player keyboard focus.
-  - **Still to check:** how YouTube's captions look in theater mode, by hand on the free account, since automated playback did not start; entering and leaving fullscreen while theater mode is on.
+  - **Hand checks on a YouTube-served video (2026-12-02).** These were done by the maintainer in Edge on the free account, with the 1.2.0 store build and the probe's theater rules pasted into the console:
+    - **Size.** The player grew from about 633–723 to about 1105–1162 CSS px wide, depending on the window, with the sidebar hidden.
+    - **Framing.** Identical in both layouts, so theater mode adds no crop.
+    - **Captions.** Blur applied at the larger size. YouTube's captions scaled with the player, from about 15 to about 25 CSS px tall, at the same relative height.
+    - **Reveal key.** In Toggle mode, the reveal key showed sharp captions in YouTube's own style.
+    - **Paused overlap.** While paused, captions sit over YouTube's progress bar and "More videos" strip in both layouts, revealed or not. This is YouTube's own placement. During playback the controls fade and nothing overlaps.
+  - **Design:** drafted in SPEC.md, [Theater mode](SPEC.md#theater-mode--planned), with the choices recorded in DECISIONS.md (2026-12-02). Still to check while building: entering and leaving fullscreen while theater mode is on, and picture-in-picture.
 
   *Test plan.* Tests are written before the code, layer by layer, using the layers in [TESTING.md](TESTING.md#test-layers):
   1. **Unit tests (Vitest), first.**
@@ -80,5 +86,8 @@ Idea from 2026-12-02. It came out of the rejected idea of replacing Dreaming's p
 
 Ideas captured 2026-11-06 during PR #10 review. Choices are deferred until each item is planned.
 
-- **Configurable subtitle text size**, possibly Small/Medium/Large like the difficulty badges.
-- **Subtitle size when windowed vs fullscreen.** On Dreaming/Shaka videos the text keeps the same absolute size; on YouTube it grows in fullscreen, because YouTube sizes captions from the player size and our styles only blur or scale what the player renders. A fixed mode on YouTube would mean overriding YouTube's caption font size; a follow-player mode on Dreaming would mean sizing relative to the player. Likely combined with the text-size option. Open decision.
+- **Caption size setting, for both players.** The maintainer's goal (2026-12-02) is that learners can customize how they watch, and caption size is part of that. YouTube's own player lets viewers resize captions; Dreaming's player has no such option. Today the two players behave differently:
+  - On Dreaming's player, caption text stays at 18px whatever the player's size: windowed, theater, or fullscreen.
+  - On YouTube-served videos, captions scale with the player: about 15 CSS px windowed and 25 in theater mode, measured 2026-12-02.
+
+  Theater mode makes the difference more visible, so plan this with or soon after it. Options to weigh: a size choice (for example Small/Medium/Large like the difficulty badges, or a percentage), and a mode, either a fixed size or following the player's size. A fixed mode on YouTube means overriding YouTube's caption font size. A follow-player mode on Dreaming means sizing relative to the player. Find out whether YouTube's own caption-size setting is reachable in Dreaming's embed, and how an extension size should combine with it. As with every setting, the default changes nothing. This is CSS on the caption containers only and reads no caption text, so the privacy policy only gains the new preference. The size must compose with the de-emphasis styles: Small and faint already uses `scale`, so a size change should use font size rather than another `scale`. Open decision.
