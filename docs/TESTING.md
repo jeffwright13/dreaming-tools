@@ -270,7 +270,7 @@ These come from the exploration on 2026-11-07 and from building the suite.
 | Edge current stable | Optional | Required | Optional |
 | Firefox current stable | Required (manual) | Optional | Optional |
 
-The live Playwright suite cannot load an extension into Firefox, so Firefox is checked by hand: load the build with `npx web-ext run` (a fresh profile each run) or as a temporary add-on in `about:debugging`, run `npx web-ext lint` on the extracted package, and exercise the INSTALL.md checklist on both players, using a free account for YouTube-served videos.
+The live Playwright suite cannot load an extension into Firefox, so Firefox is checked by hand: load the build with `npx web-ext run` (a fresh profile each run) or as a temporary add-on in `about:debugging`, run `npx web-ext lint` on the extracted package, and exercise the INSTALL.md checklist on both players, using a free account for YouTube-served videos. A build loaded this way starts without access to app.dreaming.com: its icon is greyed out in the Extensions menu, and badges and the reveal key do nothing. Allow the site from that menu, or in `about:addons` under Permissions, then reload the tab.
 
 `Required` coverage may come from physical machines, virtual machines, trusted testers, or a reputable browser-testing service. For each required cell, record:
 
