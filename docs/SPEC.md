@@ -24,6 +24,7 @@ Current features:
 
 - Difficulty badges (`difficultyEnabled`), described below. Feature-frozen since 2026-11-19: maintained, but no new features (see DECISIONS.md).
 - Subtitle de-emphasis (`subtitlesEnabled`), described in [Subtitles](#subtitles).
+- Theater mode (`theaterEnabled`): **planned, not built.** The design is in [Theater mode](#theater-mode--planned).
 
 ## Language selection
 
@@ -131,6 +132,45 @@ Picture-in-picture is outside this feature's reach. Dreaming's player enters pic
 The options page reuses `subtitles.css` for a preview by setting the same `<html>` classes, and pressing and holding the preview reveals it. The reveal key is chosen by clicking the key button and pressing a key; Escape cancels and disallowed keys are rejected with a message. Auto-hide is shown only in Toggle mode.
 
 Subtitle settings and defaults: `subtitlesEnabled` off; `subtitleStyle` Blur; `revealMode` Hold; `revealKey` `KeyS`; `revealAutoHide` 5 seconds.
+
+## Theater mode — planned
+
+Not built yet. This is the design agreed on 2026-12-02 (see DECISIONS.md). The live probes behind it are in TODO.md under Player basics, and the test plan is there too. Update this section as the feature is built.
+
+Dreaming's watch page caps the player at about 884 CSS pixels wide in any wide window. `.ds-watch-page` has `max-width: 1320px`, and the 340px playlist and 32px gap sit beside the video. The only way to a bigger picture today is fullscreen. Theater mode lets the player grow with the browser window, as YouTube's theater mode does. It changes only the page layout around the player, never the player or what Dreaming offers.
+
+**Settings**, all off or unchanged by default:
+
+- **Theater mode enabled** (`theaterEnabled`): off. While off, nothing on the page changes and the key does nothing.
+- **Theater key** (`theaterKey`): a physical key code, default `KeyT` (YouTube's theater key). The same rules as the reveal key apply: only letter, digit, and punctuation keys. The two keys must differ. The key pickers refuse a clash in either direction: choosing the reveal key as the theater key, or the theater key as the reveal key, shows an error and is not saved. A clash can already exist in storage, because `T` is a valid reveal key today, so a user whose reveal key is `T` gets the default theater key `T` without choosing it. In that case `normalizeSettings` keeps both stored values unchanged, the reveal key keeps working as before, and the theater key does nothing until the user picks another. While theater mode is enabled and the keys clash, the options page shows an error that is obvious at a glance, with both key fields outlined in the error color and a message such as "The theater key and the reveal key are both T. Choose a different theater key." It shows as soon as theater mode is switched on and stays until the clash is resolved. Theater mode can only be switched on from the options page, so no one meets the clash without seeing it.
+- **Also hide the sidebar** (`theaterHideSidebar`): off. While theater mode is on, it also hides Dreaming's left sidebar for more width.
+
+**Toggling.** Pressing the theater key on a watch page switches theater mode on or off. Key handling follows the reveal key's rules: capture-phase listener on `window`; ignored in text fields, selects, and editable elements, and with Ctrl, Alt, or Cmd held; held-key repeats ignored. On a watch page, with theater mode enabled and no key clash, a matching press is consumed (`preventDefault` and `stopPropagation`), so the player never sees it. On any other page it is ignored and not consumed. Inside a YouTube embed, a frame-side theater relay handles the key. It is its own small feature in the frame, alongside the subtitles feature, and it listens whenever `theaterEnabled` is on and the keys don't clash, whatever the subtitle settings say: the subtitles feature removes its own key listener when subtitles are off. The relay consumes the key and sends `{ source: "dreaming-tools", type: "theater-toggle" }` to the Dreaming page with `postMessage`, using the exact target origin `https://app.dreaming.com`. The page accepts only that exact shape from the `https://www.youtube.com` origin, and only when `event.source` is the `contentWindow` of one of the page's YouTube embed frames (the frames it already collects to forward the reveal key). The reverse, page-to-frame reveal relay deliberately skips that check (see Subtitles); here it is cheap, so it is done. Disabling the feature removes its classes, listeners, and message handler, which restores the page.
+
+**Remembered state.** Theater mode stays on or off across visits, like YouTube's. The current state (`theaterOn`) is stored in `chrome.storage.local`, not `sync`, because the right choice depends on the screen, and a laptop and a desktop monitor may differ. It is extension storage, not Dreaming's. A toggle in one tab applies to every open Dreaming tab through the storage change event. A reload, a new tab, a browser restart, or a replacement copy after an update (`dreaming-tools:replaced`) reads the stored state and restores it. Switching the feature off leaves the stored state alone, so switching it back on returns to the learner's last choice. Restore defaults sets it to off.
+
+**Layout.** While on, the feature sets `dt-theater` on `<html>`, plus `dt-theater--hide-sidebar` when that option is on. Every rule in the feature's stylesheet requires those classes and the presence of `.ds-watch-page`. So the rules do nothing while theater mode is off, or on other pages after client-side navigation away. The rules use only Dreaming's stable `ds-` classes and its `--sidebar-width` custom property, never generated CSS-module names. While on:
+
+- `.ds-watch-page` loses its `max-width`, and `.ds-watch-page__sections` becomes a centered column.
+- `.ds-video-section` is as wide as the smaller of the available width and what the window's height allows at the player's aspect ratio: `min(100%, (100vh − TOP_OFFSET) × ratio)`. `TOP_OFFSET` is the space above the player, the 56px top bar plus page padding, about 120px. The ratio is fixed per player, matching Dreaming's inline values as measured live. It is 16:9 for Dreaming's player, whose slot `.ds-video-section__player` has `aspect-ratio: 16 / 9`. It is 2:1 for the YouTube embed, whose slot has `aspect-ratio: 2 / 1`. The YouTube case is selected on the element whose width is set, `.ds-video-section:has(.ds-youtube-player)`. Both players size themselves to the slot, with no script, so they grow with it (measured live).
+- Why fixed ratios: CSS cannot read the slot's inline `aspect-ratio`, and a box cannot be clamped to both the available width and the window height while keeping a ratio it does not know. Sizing by height instead and letting the slot's `aspect-ratio` set the width was considered. With a definite height, a width cap changes the box's shape instead of shrinking the height to match. If Dreaming changes either inline ratio, the player still fits the width but no longer fills the height exactly. The fixture and live tests compare the player's measured height with the window's, so such a change is caught.
+- `.ds-playlist-section` moves below the video column, at the same width. It gets an explicit height of about `100vh − 160px`, because its contents are absolutely positioned and the section collapses to 0px in a column. It sits below "View comments", because comments are inside the video column.
+- Theater mode applies at every window width, with no breakpoint; the sizing rule handles small windows.
+
+**Sidebar.** With `dt-theater--hide-sidebar` set and a watch page present (`:root:has(.ds-watch-page)`), the feature sets `--sidebar-width: 0px` on `:root` and hides `.ds-sidebar-area`. Dreaming's top bar, content area, and sidebar all read that property, so the page spans the full width (measured live: player 1099×618 → 1355×762 at 1424×1123). The `:has()` condition keeps the sidebar visible on other pages after client-side navigation. Below `991.98px`, Dreaming already hides the sidebar and shows its bottom navigation bar; the option leaves that bar alone, so it changes nothing there. Overriding a custom property the page owns is a new kind of rule for this extension, and Dreaming may rename it. A probe used `!important`; whether a more specific selector is enough has not been tested.
+
+**Captions.** On YouTube-served videos, YouTube sizes captions to the player, so in theater mode they grow in proportion. Checked by hand on 2026-12-02: about 15 CSS px tall at 633px wide, about 25 CSS px at 1105px. Subtitle de-emphasis and the reveal key work unchanged at the larger size. Dreaming's player keeps its caption text at 18px at any size, so captions there look small in theater mode (see TODO.md, caption size). Theater mode never changes caption styles itself.
+
+**Cropping.** Dreaming's 2:1 YouTube slot fills its box with YouTube's cover fit. A 16:9 video therefore probably loses about 5–6% at the top and bottom in both layouts; this was not confirmed against the source. Theater mode enlarges the same framing and adds no crop of its own (compared by hand on 2026-12-02).
+
+**Fullscreen and picture-in-picture.** Theater mode changes only ancestors of the player, so fullscreen and picture-in-picture behave as without it. This is to be confirmed by the live and manual checks in the test plan.
+
+**Privacy and store texts.** CSS, a key listener, and one stored on/off state, with no new data collected or sent. The store texts that describe the YouTube script as caption-only must change, because the script now also relays the theater key:
+- `PRIVACY.md`: the preferences list gains the theater settings and the remembered state. The sentence saying the extension listens only for its reveal key must cover the theater key, including the embed-to-page message. Its description of the YouTube script ("Inside Dreaming it only blurs, fades, or hides YouTube's captions…") must mention the relay.
+- `STORE_LISTING.md`: the `storage` justification (the stored preferences) and the YouTube content-script justification.
+- `PUBLISHING.md`: the YouTube content-script justification.
+
+The store submissions change accordingly.
 
 ## Dynamic content
 
