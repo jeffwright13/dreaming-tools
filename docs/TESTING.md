@@ -68,7 +68,7 @@ Test these views where available:
 - Subtitles: Hold reveals only while the key is down; Toggle flips on each press and auto-hides after 3, 5, and 10 seconds, or stays with auto-hide off
 - Subtitles: switching to another window while revealed hides the subtitles again; the reveal key does nothing while typing in a comment box
 - Subtitles: changing the reveal key in options, including rejection of Space and Escape cancelling capture
-- Subtitles on a YouTube-served video, in both windowed and fullscreen: with YouTube's CC on, captions follow the chosen style in their normal position above the progress bar; the reveal key works both after clicking inside the YouTube player and with focus on the Dreaming page; with CC off, nothing changes
+- Subtitles on a YouTube-served video, in both windowed and fullscreen (by hand only while the automated YouTube spec is opt-in; these cover its cases): with YouTube's CC on, captions follow each style (Blur, Small and faint, Hidden) in their normal position above the progress bar, and stay above the controls in fullscreen; holding the reveal key shows YouTube's own style, both after clicking inside the YouTube player and with focus on the Dreaming page; in Toggle mode a press reveals, a second press hides, and auto-hide hides after its delay; switching to another window while revealed with focus on the Dreaming page hides the captions again; with CC off, the reveal key shows nothing
 - Subtitles in picture-in-picture: on a Dreaming-player video with subtitles on, switching tabs opens picture-in-picture, and its subtitles appear at normal size and readable (known limitation; the tool does not reach that window). YouTube-served videos do not open picture-in-picture on a tab switch
 - Difficulty badges and subtitles switched on together, separately, and both off on a watch page, for both a Dreaming-player video and a YouTube-served video
 - Enhanced everywhere and Fill missing only
@@ -193,13 +193,13 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - fullscreen, which works headless: the subtitle line settles above the controls bar and keeps its style
 
   The comment-box check skips, because free accounts have no comment box.
-- **`subtitles-youtube.logged-in.spec.js` (9, opt-in with `LIVE_YOUTUBE=1`):** skipped by default, because YouTube stopped playing under automation on 2026-12-02. The cases below are checked by hand until it plays again (see the manual YouTube item in [Live-site smoke tests](#live-site-smoke-tests)).
+- **`subtitles-youtube.logged-in.spec.js` (8, opt-in with `LIVE_YOUTUBE=1`):** skipped by default, because YouTube stopped playing under automation on 2026-12-02. The cases below are checked by hand until it plays again (see the manual YouTube item in [Live-site smoke tests](#live-site-smoke-tests)).
   - each style, with `S` held in the player
   - `S` held with focus on the Dreaming page (forwarded to the frame)
   - Toggle with auto-hide
   - nothing visible with CC off
   - window blur on the page hides a reveal in the frame
-  - fullscreen
+  - fullscreen: captions stay above the controls and keep their style
 - **`badges.logged-in.spec.js` (4, plus 1 skipped):**
   - Library History
   - the series modal's episode cards, and its cover range and that badge's placement
