@@ -141,6 +141,11 @@ export function dreamingPlayer(page) {
   };
 }
 
+// YouTube's embed frame can hold more than one <video>; this is the one that plays.
+const YOUTUBE_MAIN_VIDEO = "video.html5-main-video";
+// How long play() waits for YouTube's clock to move before calling it stuck.
+const PLAYBACK_START_TIMEOUT_MS = 15_000;
+
 export function youtubePlayer(page) {
   const frameElement = page.locator('iframe[src*="youtube.com/embed"]');
   const frame = () => page.frames().find((candidate) => candidate.url().includes("youtube.com/embed"));
@@ -155,24 +160,28 @@ export function youtubePlayer(page) {
     frame,
 
     state() {
-      return frame().evaluate(() => {
+      return frame().evaluate((mainVideo) => {
         const readStyle = (element) => {
           if (!element) return null;
           const style = getComputedStyle(element);
           return { filter: style.filter, opacity: style.opacity, scale: style.scale, bottom: style.bottom };
         };
         const captions = document.querySelector(".ytp-caption-window-container");
-        const ccButton = [...document.querySelectorAll("button")]
-          .find((button) => /subtitles\/cc/i.test(button.getAttribute("aria-label") ?? ""));
+        // Found by class and read from aria-pressed: YouTube rewords the
+        // button's label (2026-12-02: "Subtitles/closed captions keyboard
+        // shortcut c", with no on/off wording). Absent until playback starts.
+        const ccButton = document.querySelector(".ytp-subtitles-button");
+        const video = document.querySelector(mainVideo);
         return {
-          paused: document.querySelector("video")?.paused,
+          paused: video?.paused,
+          currentTime: video?.currentTime ?? null,
           revealed: document.documentElement.classList.contains("dt-subtitles--revealed"),
           captionWindows: captions?.children.length ?? 0,
           caption: readStyle(captions?.firstElementChild),
           rect: captions?.firstElementChild ? captions.firstElementChild.getBoundingClientRect().toJSON() : null,
-          ccOn: ccButton?.getAttribute("aria-label")?.includes("turned on") ?? null,
+          ccOn: ccButton ? ccButton.getAttribute("aria-pressed") === "true" : null,
         };
-      });
+      }, YOUTUBE_MAIN_VIDEO);
     },
 
     // Dreaming autoplays the embed; a click in the frame plays or pauses it
@@ -186,6 +195,12 @@ export function youtubePlayer(page) {
         await page.mouse.click(x, y);
       }
       await expect.poll(async () => (await player.state()).paused).toBe(false);
+      // paused reads false for a moment while YouTube tries to start, so wait
+      // for its clock to move; otherwise a stalled player looks like a CC bug.
+      const startedAt = (await player.state()).currentTime ?? 0;
+      await expect.poll(async () => (await player.state()).currentTime, {
+        timeout: PLAYBACK_START_TIMEOUT_MS, message: "YouTube playback should start (currentTime advancing)",
+      }).toBeGreaterThan(startedAt);
     },
 
     // "c" is YouTube's own captions shortcut; it needs focus in the frame.

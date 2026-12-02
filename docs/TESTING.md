@@ -68,7 +68,7 @@ Test these views where available:
 - Subtitles: Hold reveals only while the key is down; Toggle flips on each press and auto-hides after 3, 5, and 10 seconds, or stays with auto-hide off
 - Subtitles: switching to another window while revealed hides the subtitles again; the reveal key does nothing while typing in a comment box
 - Subtitles: changing the reveal key in options, including rejection of Space and Escape cancelling capture
-- Subtitles on a YouTube-served video, in both windowed and fullscreen: with YouTube's CC on, captions follow the chosen style in their normal position above the progress bar; the reveal key works both after clicking inside the YouTube player and with focus on the Dreaming page; with CC off, nothing changes
+- Subtitles on a YouTube-served video, in both windowed and fullscreen (by hand only while the automated YouTube spec is opt-in; these cover its cases): with YouTube's CC on, captions follow each style (Blur, Small and faint, Hidden) in their normal position above the progress bar, and stay above the controls in fullscreen; holding the reveal key shows YouTube's own style, both after clicking inside the YouTube player and with focus on the Dreaming page; in Toggle mode a press reveals, a second press hides, and auto-hide hides after its delay; switching to another window while revealed with focus on the Dreaming page hides the captions again; with CC off, the reveal key shows nothing
 - Subtitles in picture-in-picture: on a Dreaming-player video with subtitles on, switching tabs opens picture-in-picture, and its subtitles appear at normal size and readable (known limitation; the tool does not reach that window). YouTube-served videos do not open picture-in-picture on a tab switch
 - Difficulty badges and subtitles switched on together, separately, and both off on a watch page, for both a Dreaming-player video and a YouTube-served video
 - Enhanced everywhere and Fill missing only
@@ -94,7 +94,7 @@ How to tell which player a page is using:
 
 Who can test what:
 
-- **The maintainer's account is premium** (as of 2026-11-13), so hand testing covers Dreaming's player only. The checklist items for YouTube-served videos need a free account.
+- **The maintainer's account is premium** (as of 2026-11-13), so hand testing in that browser covers Dreaming's player only. The checklist items for YouTube-served videos need a free account; since 2026-12-02 the maintainer keeps one signed in to a separate browser (Edge) for them. While the automated YouTube spec is opt-in (see below), these items are the only live check of YouTube-served subtitles, so run them before every release.
 - **The live suite's test profile is a free account**, which is why it can test both players: its pinned YouTube-served video is YouTube only for a free account. If the test profile is ever switched to a premium account, the YouTube tests would find Dreaming's player instead and fail or skip, without anything being wrong with the extension.
 
 Traps:
@@ -128,6 +128,7 @@ A full run takes about 4 minutes.
 Options:
 - `LIVE_BROWSER=edge` runs the installed Microsoft Edge instead of Playwright's Chromium. The tab-refresh test always uses Edge (see below).
 - `HEADED=1` shows the browser window.
+- `LIVE_YOUTUBE=1` runs `subtitles-youtube.logged-in.spec.js`, which is skipped otherwise: since 2026-12-02 YouTube does not start playback under automation (see below).
 - `DREAMING_TEST_PROFILE=<dir>` chooses the logged-in profile. The default is `~/.dreaming-tools-test-profile`.
 - `--project=logged-out` or `--project=logged-in` runs one half.
 
@@ -192,13 +193,13 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - fullscreen, which works headless: the subtitle line settles above the controls bar and keeps its style
 
   The comment-box check skips, because free accounts have no comment box.
-- **`subtitles-youtube.logged-in.spec.js` (9):**
+- **`subtitles-youtube.logged-in.spec.js` (8, opt-in with `LIVE_YOUTUBE=1`):** skipped by default, because YouTube stopped playing under automation on 2026-12-02. The cases below are checked by hand until it plays again (see the manual YouTube item in [Live-site smoke tests](#live-site-smoke-tests)).
   - each style, with `S` held in the player
   - `S` held with focus on the Dreaming page (forwarded to the frame)
   - Toggle with auto-hide
   - nothing visible with CC off
   - window blur on the page hides a reveal in the frame
-  - fullscreen
+  - fullscreen: captions stay above the controls and keep their style
 - **`badges.logged-in.spec.js` (4, plus 1 skipped):**
   - Library History
   - the series modal's episode cards, and its cover range and that badge's placement
@@ -235,8 +236,8 @@ These come from the exploration on 2026-11-07 and from building the suite.
 - When the controls appear, Dreaming moves the line up after a 0.5 s delay and a 0.1 s transition. A check made immediately finds the line overlapping the controls bar.
 
 **Driving the YouTube embed.**
-- Dreaming autoplays the embed. A click in the frame plays or pauses it, and `c` (captions) and `f` (fullscreen) work once the frame has focus.
-- The CC button's `aria-label` reads "Subtitles/CC turned on" or "turned off".
+- Dreaming autoplays the embed. A click in the frame plays or pauses it, and `c` (captions) and `f` (fullscreen) work once the frame has focus. Since 2026-12-02, YouTube does not start playback in an automated browser: the video stays at 0:00 behind a cued "Play video" overlay (`ytmCuedOverlayPlayButton`), even when that button is clicked. This was seen in Playwright's Chromium (headless and visible) and in installed Edge, while the same account plays normally by hand. The likely cause is YouTube's automation detection, which the suite does not try to get around. `play()` waits for `video.html5-main-video`'s clock to advance, so this fails as "YouTube playback should start". The frame can hold more than one `<video>`; that selector is the one that plays.
+- The CC button is `.ytp-subtitles-button`, and `aria-pressed` says whether captions are on. Its label used to read "Subtitles/CC turned on" or "turned off"; as read by hand on 2026-12-02, it is "Subtitles/closed captions keyboard shortcut c", with no on/off wording. The button exists only once playback has started.
 - With CC off, the frame may still consume `S` and set its revealed class, because YouTube keeps the caption container mounted. SPEC.md accepts this because nothing becomes visible, and the test checks just that.
 - YouTube's "(auto-generated)" notice is a second caption window, and the extension blurs it too.
 

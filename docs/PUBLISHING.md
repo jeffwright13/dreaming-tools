@@ -133,7 +133,7 @@ For every release:
 
    The runtime audit must report 0 vulnerabilities. Review the full audit's dev-dependency advisories rather than forcing breaking upgrades.
 
-4. Complete the required manual matrix in `docs/TESTING.md`.
+4. Complete the required manual matrix in `docs/TESTING.md`. Also run the YouTube-served subtitle item of its Live-site smoke tests by hand, in the browser signed in to the free account: the live suite skips its YouTube spec (opt-in with `LIVE_YOUTUBE=1`), because YouTube does not play under automation.
 5. Verify `package.json` and `manifest.json` versions match.
 6. Bump the version according to Semantic Versioning.
 7. Build and inspect the store ZIP (`npm run package`, then `npm run package:verify`). Run the live suite and confirm that its test build in `dist/dev/` has the same SHA-256 as the release ZIP.
