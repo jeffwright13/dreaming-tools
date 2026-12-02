@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/settings.js";
 import "../src/difficulty-core.js";
 import "../src/difficulty.js";
+import "../src/keys.js";
 import "../src/subtitles-core.js";
 import "../src/subtitles.js";
 import "../src/content.js";

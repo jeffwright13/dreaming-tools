@@ -19,6 +19,7 @@ export const RUNTIME_FILES = Object.freeze([
   "src/preview-scene.svg",
   "src/preview-series.svg",
   "src/settings.js",
+  "src/keys.js",
   "src/subtitles-core.js",
   "src/subtitles.css",
   "src/subtitles.js",

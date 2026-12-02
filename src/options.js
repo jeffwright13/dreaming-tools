@@ -5,12 +5,8 @@
     isRevealKeyCode,
     normalizeSettings,
   } = globalThis.DreamingToolsSettings;
-  const {
-    formatKeyCode,
-    isRevealKeyPress,
-    isTypingTarget,
-    nextRevealState,
-  } = globalThis.DreamingSubtitlesCore;
+  const { formatKeyCode, isKeyPress, isTypingTarget } = globalThis.DreamingToolsKeys;
+  const { nextRevealState } = globalThis.DreamingSubtitlesCore;
   const form = document.querySelector("#settings-form");
   const behaviorControls = document.querySelector("#behavior-controls");
   const appearanceControls = document.querySelector("#appearance-controls");
@@ -36,7 +32,7 @@
 
   // The previews can be revealed with the configured key, page-wide, or by
   // pressing a preview, following the chosen mode as on Dreaming. This uses
-  // the shared reveal logic in subtitles-core.js rather than the content
+  // the shared logic in subtitles-core.js and keys.js rather than the content
   // script's feature: that feature listens in the capture phase on window,
   // which would swallow the key press while a new reveal key is being
   // chosen, and it offers no way for a mouse press to share its state.
@@ -134,7 +130,7 @@
   // listener (onCaptureKey) stops the event before it gets here.
   function onPreviewKeyDown(event) {
     if (!previewSettings?.subtitlesEnabled || revealKeyButton.textContent === CAPTURE_PROMPT
-      || !isRevealKeyPress(event, previewSettings.revealKey) || isTextEntryTarget(event.target)) {
+      || !isKeyPress(event, previewSettings.revealKey) || isTextEntryTarget(event.target)) {
       return;
     }
 

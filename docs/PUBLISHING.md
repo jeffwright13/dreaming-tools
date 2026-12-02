@@ -66,6 +66,7 @@ src/
   difficulty-core.js
   difficulty.css
   difficulty.js
+  keys.js
   options.css
   options.html
   options.js
