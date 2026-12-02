@@ -13,7 +13,13 @@ The goal is for Dreaming's player to do the basic things YouTube's player does (
 
 - **Theater mode.** Let the player grow with the browser window, not only in fullscreen. The limit is page layout: `.ds-watch-page` has `max-width: 1320px`, and the fixed 340px playlist with a 32px gap leaves the video 884px wide. A CSS layout, switched on by a class on `<html>` that the setting's key toggles and off by default, could lift the width limit, move the playlist below the video, and size the video by the smaller of the available width and what the window height allows at the player's aspect ratio. The difficulty badges stay frozen, but a theater layout must not break the watch-page chips.
 
-  *Chosen so far (2026-12-02):* the setting's first form is **Toggle with a key**, like YouTube's `T`. The default is Off, and the key is user-set like the reveal key. Toggling with a key means `PRIVACY.md`'s sentence about listening only for the reveal key needs rewording. When focus is inside a YouTube embed, the key reaches the frame's script, not the page. Today messages only go from the page to the frame (the reveal key is forwarded down), so the theater key needs a new message from the frame up to the page, with an exact origin check, or it silently does nothing after the user clicks the YouTube player.
+  *Chosen so far (2026-12-02):* the setting's first form is **Toggle with a key**, like YouTube's `T`. The default is Off, and the key is user-set like the reveal key. Decided by the maintainer the same day:
+  - **Name:** "Theater mode", matching YouTube, on the options page and in the docs.
+  - **Key:** the default is `T`. The options page refuses to save a theater key that equals the reveal key and shows an error.
+  - **Sidebar:** a separate option, off by default, also hides Dreaming's left sidebar (about 256px) while theater mode is on. The first version can ship with theater mode alone; the sidebar option gets its own tests.
+  - **Narrow windows:** theater mode applies at any width, with no breakpoint. The `min()` sizing rule handles small windows, and pressing the key again switches it off.
+
+  Toggling with a key means `PRIVACY.md`'s sentence about listening only for the reveal key needs rewording. When focus is inside a YouTube embed, the key reaches the frame's script, not the page. Today messages only go from the page to the frame (the reveal key is forwarded down), so the theater key needs a new message from the frame up to the page, with an exact origin check, or it silently does nothing after the user clicks the YouTube player.
 
   *Live probe (2026-12-02, Chrome, premium account, 1424×1061 window, Dreaming's Shaka player):* a stylesheet injected by hand into one tab, with no extension code, confirmed the layout is CSS-driven:
   - **Player structure.** The player (`.ds-shaka-player`) is absolutely positioned with `inset: 0` inside `.ds-video-section__player`, which takes its height from an inline `aspect-ratio: 16 / 9`. No script sets a size. The video column is `.ds-video-section` and the playlist is `.ds-playlist-section` (`max-width: 340px`), siblings in a row flex `.ds-watch-page__sections` with `gap: 32px`. The page has 32px padding, so the player's top edge sits 88px below the top of the window.
@@ -22,21 +28,22 @@ The goal is for Dreaming's player to do the basic things YouTube's player does (
   - **Caption size.** Shaka's caption text stays at 18px however large the player gets, so theater mode makes the existing "Subtitle size when windowed vs fullscreen" item more visible.
   - **`T` key.** Pressing `T` with focus on the page changed nothing in Dreaming's player (no playback, volume, rate, fullscreen, or picture-in-picture change). Not tested with focus on the player's controls.
   - **Persistent player.** With the video paused, navigating in-app to Series removed the player entirely and left no mini player. The playing case (does a mini player follow you, and would the theater rules disturb it?) was not tested, because playing adds watch time to the account. The rules should stay scoped to `.ds-watch-page` either way.
-  - **Still to check:** the YouTube embed in the same layout (needs a free account, since premium videos all used Shaka), entering and leaving fullscreen while theater mode is on, narrow windows where the column layout is not wanted, the setting's name, and whether the sidebar should collapse too (YouTube's theater mode has no persistent sidebar; Dreaming's takes about 256px).
+  - **Still to check:** the YouTube embed in the same layout (needs a free account, since premium videos all used Shaka), entering and leaving fullscreen while theater mode is on, and which stable class name hides Dreaming's sidebar.
 
   *Test plan.* Tests are written before the code, layer by layer, using the layers in [TESTING.md](TESTING.md#test-layers):
   1. **Unit tests (Vitest), first.**
-     - `settings.test.js`: the new theater setting and key default to Off. Invalid stored values normalize to Off. The theater key cannot equal the reveal key.
+     - `settings.test.js`: the new theater setting and key default to Off. Invalid stored values normalize to Off. The theater key defaults to `T` and cannot equal the reveal key; the options page shows an error and does not save a duplicate. The sidebar option defaults to off.
      - Key handling: the key toggles one class on `<html>` and changes nothing else. It is ignored while typing in a field, with a modifier held, and when the setting is Off. The listener is released when the feature is switched off or replaced after an update (the `dreaming-tools:replaced` path). The reveal-key tests are the pattern.
      - The YouTube frame: a theater key pressed inside the embed is sent up to the Dreaming page, and the page accepts only that exact origin and message shape.
-     - A new `theater-css.test.js`, modeled on `subtitles-css.test.js`: every theater rule requires the theater class, so Off changes nothing. Rules are scoped to `.ds-watch-page` and use only stable `ds-` classes, never generated CSS-module names such as `_card_r57s4_1`.
+     - A new `theater-css.test.js`, modeled on `subtitles-css.test.js`: every theater rule requires the theater class, so Off changes nothing. Sidebar rules also require the sidebar class. Rules are scoped to `.ds-watch-page` and use only stable `ds-` classes, never generated CSS-module names such as `_card_r57s4_1`.
   2. **Fixture browser tests.** Build the planned fixture layer here first: a copy of the watch-page structure from the 2026-12-02 probe, rendered headless. With theater on, the player grows, keeps 16:9, and fits the window height, checked at both a wide-and-short window (height-limited) and a tall one (width-limited). The playlist is taller than 0px, a failure the source-level CSS test cannot see. With theater off, the measured layout is unchanged.
   3. **Live Playwright suite.** A new theater spec in the `logged-in` project:
      - Measure the player before and after pressing the key.
      - Check the playlist height, the watch-page difficulty chips, and that subtitle de-emphasis still applies.
      - Enter and leave fullscreen with theater on.
      - Repeat at a narrow window size.
-     - Repeat at a short window, where the height limit decides the size.
+     - Repeat at a short window, where the height limit decides the size, and at a narrow one, where no breakpoint switches it off.
+     - With the sidebar option on, the sidebar is hidden only while theater mode is on, and comes back when it is toggled off.
      - Repeat on a YouTube-served video with the free account, reusing the `subtitles-youtube.logged-in.spec.js` setup, including pressing the key with focus inside the embed.
      - Avoid playback, or keep it as short as possible, since any playback adds watch time to the test account.
   4. **Manual release checks,** added to the TESTING.md matrix: Firefox, the persistent or mini player while a video plays, and zoom and display scaling.
