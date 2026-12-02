@@ -3,6 +3,7 @@
     DEFAULT_SETTINGS,
     SETTING_KEYS,
     isAllowedKeyCode,
+    keysClash,
     normalizeSettings,
   } = globalThis.DreamingToolsSettings;
   const { formatKeyCode, isKeyPress, isTypingTarget } = globalThis.DreamingToolsKeys;
@@ -19,7 +20,9 @@
   const subtitleControls = document.querySelector("#subtitle-controls");
   const autoHideControl = document.querySelector("#auto-hide-control");
   const revealKeyButton = document.querySelector("#reveal-key-button");
-  const revealKeyInput = form.elements.namedItem("revealKey");
+  const theaterControls = document.querySelector("#theater-controls");
+  const theaterKeyButton = document.querySelector("#theater-key-button");
+  const clashError = document.querySelector("#key-clash-error");
   const subtitlePreviews = document.querySelectorAll("#subtitle-preview, #youtube-subtitle-preview");
   const resetButton = document.querySelector("#reset-options");
   const status = document.querySelector("#status");
@@ -39,6 +42,15 @@
   let previewSettings = null;
   let previewRevealed = false;
   let autoHideTimer = null;
+
+  // The two key pickers. Each must differ from the other: choosing one's key
+  // for the other is refused, in either direction.
+  const KEY_PICKERS = {
+    revealKey: { button: revealKeyButton, name: "reveal key", other: "theaterKey" },
+    theaterKey: { button: theaterKeyButton, name: "theater key", other: "revealKey" },
+  };
+  // The setting whose new key is being chosen, or null.
+  let capturingKey = null;
 
   // Read each control directly rather than through FormData: FormData skips
   // controls inside a disabled fieldset, which would reset a switched-off
@@ -79,9 +91,6 @@
   function renderSubtitlePreview(settings) {
     subtitleControls.disabled = !settings.subtitlesEnabled;
     autoHideControl.hidden = settings.revealMode !== "toggle";
-    if (revealKeyButton.textContent !== CAPTURE_PROMPT) {
-      revealKeyButton.textContent = formatKeyCode(settings.revealKey);
-    }
     const previous = previewSettings;
     previewSettings = settings;
     if (!settings.subtitlesEnabled || REVEAL_SETTINGS.some((key) => previous && previous[key] !== settings[key])) {
@@ -95,6 +104,33 @@
     if (settings.subtitlesEnabled) {
       root.classList.add("dt-subtitles", `dt-subtitles--style-${settings.subtitleStyle}`);
       root.classList.toggle(REVEALED_CLASS, previewRevealed);
+    }
+  }
+
+  function renderKeyButtons(settings) {
+    for (const [key, { button }] of Object.entries(KEY_PICKERS)) {
+      if (key !== capturingKey) {
+        button.textContent = formatKeyCode(settings[key]);
+      }
+    }
+  }
+
+  // A clash matters only while theater mode is on: its key then does nothing
+  // until the user picks another. A stored clash (a reveal key of T from
+  // before theater mode) is shown, never fixed silently.
+  function renderTheater(settings) {
+    theaterControls.disabled = !settings.theaterEnabled;
+    const clash = settings.theaterEnabled && keysClash(settings);
+    clashError.hidden = !clash;
+    clashError.textContent = clash
+      ? `The theater key and the reveal key are both ${formatKeyCode(settings.theaterKey)}. Choose a different theater key.`
+      : "";
+    for (const { button } of Object.values(KEY_PICKERS)) {
+      if (clash) {
+        button.setAttribute("aria-invalid", "true");
+      } else {
+        button.removeAttribute("aria-invalid");
+      }
     }
   }
 
@@ -129,7 +165,7 @@
   // Bubble-phase listeners: while a new key is being chosen, the capture
   // listener (onCaptureKey) stops the event before it gets here.
   function onPreviewKeyDown(event) {
-    if (!previewSettings?.subtitlesEnabled || revealKeyButton.textContent === CAPTURE_PROMPT
+    if (!previewSettings?.subtitlesEnabled || capturingKey !== null
       || !isKeyPress(event, previewSettings.revealKey) || isTextEntryTarget(event.target)) {
       return;
     }
@@ -150,6 +186,8 @@
     const settings = readForm();
     renderDifficultyPreview(settings);
     renderSubtitlePreview(settings);
+    renderTheater(settings);
+    renderKeyButtons(settings);
   }
 
   function populateForm(settings) {
@@ -185,33 +223,52 @@
     return writeSettings(readForm(), "Saved.");
   }
 
+  // Returns why a key can't be used for this picker, or null if it can.
+  function keyRefusal(code, key) {
+    const { name, other } = KEY_PICKERS[key];
+    if (!isAllowedKeyCode(code)) {
+      return `${code} can't be used as the ${name}. Choose a letter, digit, or punctuation key.`;
+    }
+    if (code === form.elements.namedItem(other).value) {
+      return `${formatKeyCode(code)} is already the ${KEY_PICKERS[other].name}. Choose a different ${name}.`;
+    }
+    return null;
+  }
+
   function onCaptureKey(event) {
     event.preventDefault();
     event.stopPropagation();
     document.removeEventListener("keydown", onCaptureKey, true);
-    revealKeyButton.textContent = "";
+    const key = capturingKey;
+    capturingKey = null;
     if (event.code === "Escape") {
       renderPreview();
       return;
     }
 
-    if (!isAllowedKeyCode(event.code)) {
-      status.textContent = `${event.code} can't be used as the reveal key. Choose a letter, digit, or punctuation key.`;
+    const refusal = keyRefusal(event.code, key);
+    if (refusal) {
+      status.textContent = refusal;
       renderPreview();
       return;
     }
 
-    revealKeyInput.value = event.code;
+    form.elements.namedItem(key).value = event.code;
     status.textContent = "";
     renderPreview();
     // Setting a hidden input fires no change event, so save here.
     saveForm();
   }
 
-  revealKeyButton.addEventListener("click", () => {
-    revealKeyButton.textContent = CAPTURE_PROMPT;
-    document.addEventListener("keydown", onCaptureKey, true);
-  });
+  for (const [key, { button }] of Object.entries(KEY_PICKERS)) {
+    button.addEventListener("click", () => {
+      capturingKey = key;
+      // Restores the other button's label if it was waiting for a key.
+      renderKeyButtons(readForm());
+      button.textContent = CAPTURE_PROMPT;
+      document.addEventListener("keydown", onCaptureKey, true);
+    });
+  }
 
   // One preview per player. The reveal class is on <html>, so pressing
   // either preview reveals both. A press acts like the reveal key, so in

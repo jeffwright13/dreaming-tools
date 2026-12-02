@@ -102,6 +102,33 @@
           </div>
         </section>
 
+        <section id="theater-feature" class="panel feature" aria-labelledby="theater-heading">
+          <h2 id="theater-heading">Theater mode</h2>
+          <label class="radio-option">
+            <input type="checkbox" name="theaterEnabled">
+            <span><strong>Enable theater mode</strong><small>On a watch page, press the theater key to let the player grow with the browser window, like YouTube's theater mode. Press it again to return to Dreaming's layout.</small></span>
+          </label>
+          <fieldset id="theater-controls" class="control-group" aria-labelledby="theater-heading">
+            <div class="subsection">
+              <h3>Layout</h3>
+              <label class="radio-option">
+                <input type="checkbox" name="theaterHideSidebar">
+                <span><strong>Also hide the sidebar</strong><small>Hide Dreaming's left menu while theater mode is on, for a wider player.</small></span>
+              </label>
+            </div>
+            <div class="subsection">
+              <h3>Key</h3>
+              <label>
+                Theater key
+                <button id="theater-key-button" class="secondary-button key-button" type="button" aria-describedby="theater-key-help key-clash-error"></button>
+                <input type="hidden" name="theaterKey">
+              </label>
+              <small id="theater-key-help" class="control-help">Click, then press a letter, digit, or punctuation key. Escape cancels. It must differ from the reveal key.</small>
+              <p id="key-clash-error" role="alert" hidden></p>
+            </div>
+          </fieldset>
+        </section>
+
         <section id="difficulty-feature" class="panel feature" aria-labelledby="difficulty-heading">
           <h2 id="difficulty-heading">Difficulty badges</h2>
           <label class="radio-option">

@@ -78,9 +78,11 @@ After changing extension code, return to `chrome://extensions`, click the extens
 
 The options page opens automatically after a first install. To open it later, go to the extension's **Details** page in `chrome://extensions` and select **Extension options**. Settings synchronize through Chrome when browser sync is enabled.
 
-The page has one section per tool, Subtitles first and Difficulty badges second, and follows the browser's light or dark setting. Both tools are off by default. The subtitle preview shows how each player's subtitles look: Dreaming's own player and YouTube-served videos.
+The page has one section per tool: Subtitles, Theater mode, and Difficulty badges. It follows the browser's light or dark setting. Every tool is off by default. The subtitle preview shows how each player's subtitles look: Dreaming's own player and YouTube-served videos.
 
 **De-emphasize subtitles** switches the subtitles tool on or off. Choose **Blur** (default), **Small and faint**, or **Hidden**; reveal **While holding the key** (default) or **Toggle on each press** with auto-hide after 3, 5 (default), or 10 seconds, or never. To change the reveal key, click the key button and press a letter, digit, or punctuation key. Press the reveal key, or press a preview, to see a reveal on the options page; both follow the chosen Hold or Toggle mode.
+
+**Enable theater mode** (in progress: the settings exist, but the mode itself is not built yet) will let the player grow with the browser window when you press the theater key, `T` by default. **Also hide the sidebar** hides Dreaming's left menu while theater mode is on. The theater key must differ from the reveal key: the page refuses a key already in use, and shows an error if the two are the same.
 
 **Show difficulty badges** switches the difficulty tool on or off. When it is off, the extension makes no badge changes and does not download the catalog.
 

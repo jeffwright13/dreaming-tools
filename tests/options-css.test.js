@@ -42,6 +42,14 @@ describe("options page stylesheet", () => {
     }
   });
 
+  // A key clash must be obvious at a glance: an outline on each clashing key
+  // and the message in the error color, which has a dark-mode value too.
+  it("marks clashing keys and the clash message in the error color", () => {
+    expect(tokensIn(lightBlock).has("--error")).toBe(true);
+    expect(css).toMatch(/\.key-button\[aria-invalid="true"\]\s*\{[^}]*outline:[^}]*var\(--error\)/);
+    expect(css).toMatch(/#key-clash-error\s*\{[^}]*color:\s*var\(--error\)/);
+  });
+
   // Dreaming's duration pill sits in the thumbnail's lower-right corner.
   it("pins the preview duration to the lower-right corner", () => {
     const rule = css.match(/\.preview-duration\s*\{([^}]*)\}/)?.[1] ?? "";

@@ -33,6 +33,13 @@ const optionsMarkup = `
       <input type="hidden" name="revealKey">
     </fieldset>
     <div id="subtitle-preview"><div class="shaka-text-container"><span>Hola</span></div></div>
+    <input type="checkbox" name="theaterEnabled">
+    <fieldset id="theater-controls">
+      <input type="checkbox" name="theaterHideSidebar">
+      <button id="theater-key-button" type="button"></button>
+      <input type="hidden" name="theaterKey">
+      <p id="key-clash-error" hidden></p>
+    </fieldset>
     <button id="reset-options" type="button">Restore defaults</button>
     <output id="status"></output>
   </form>
@@ -241,6 +248,9 @@ describe("saving with a feature switched off", () => {
       subtitlesEnabled: false,
       subtitleStyle: "hidden",
       revealKey: "KeyJ",
+      theaterEnabled: false,
+      theaterKey: "KeyY",
+      theaterHideSidebar: true,
     });
     // Any change saves the whole form, including the disabled fieldsets.
     change('[name="difficultyEnabled"]');
@@ -252,6 +262,9 @@ describe("saving with a feature switched off", () => {
       subtitlesEnabled: false,
       subtitleStyle: "hidden",
       revealKey: "KeyJ",
+      theaterEnabled: false,
+      theaterKey: "KeyY",
+      theaterHideSidebar: true,
     });
   });
 });
@@ -463,6 +476,149 @@ describe("subtitle options", () => {
   });
 });
 
+describe("theater options", () => {
+  const theaterKeyButton = () => document.querySelector("#theater-key-button");
+  const revealKeyButton = () => document.querySelector("#reveal-key-button");
+  const clashError = () => document.querySelector("#key-clash-error");
+  const status = () => document.querySelector("#status")?.textContent;
+
+  function pressKey(code) {
+    const event = new KeyboardEvent("keydown", { code, bubbles: true, cancelable: true });
+    document.dispatchEvent(event);
+    return event;
+  }
+
+  beforeEach(() => {
+    document.documentElement.className = "";
+  });
+
+  it("starts with theater mode off, its controls disabled, and the key T", async () => {
+    await loadOptions();
+
+    expect(document.querySelector('[name="theaterEnabled"]')?.checked).toBe(false);
+    expect(document.querySelector("#theater-controls")?.disabled).toBe(true);
+    expect(document.querySelector('[name="theaterHideSidebar"]')?.checked).toBe(false);
+    expect(theaterKeyButton().textContent).toBe("T");
+  });
+
+  it("saves theater mode and the sidebar option as soon as they change", async () => {
+    const storage = await loadOptions();
+
+    change('[name="theaterEnabled"]', (control) => { control.checked = true; });
+    expect(document.querySelector("#theater-controls")?.disabled).toBe(false);
+    change('[name="theaterHideSidebar"]', (control) => { control.checked = true; });
+
+    expect(await lastSaved(storage)).toMatchObject({ theaterEnabled: true, theaterHideSidebar: true, theaterKey: "KeyT" });
+  });
+
+  it("records a new theater key from the next key press", async () => {
+    const storage = await loadOptions({ theaterEnabled: true });
+
+    theaterKeyButton().click();
+    expect(theaterKeyButton().textContent).toBe("Press a key…");
+    expect(pressKey("KeyY").defaultPrevented).toBe(true);
+    expect(theaterKeyButton().textContent).toBe("Y");
+    expect((await lastSaved(storage)).theaterKey).toBe("KeyY");
+  });
+
+  it("keeps the current theater key when capture is cancelled or the key is not allowed", async () => {
+    const storage = await loadOptions({ theaterEnabled: true });
+
+    theaterKeyButton().click();
+    pressKey("Escape");
+    expect(theaterKeyButton().textContent).toBe("T");
+
+    theaterKeyButton().click();
+    pressKey("Space");
+    expect(theaterKeyButton().textContent).toBe("T");
+    expect(status()).toContain("can't be used as the theater key");
+    expect(storage.set).not.toHaveBeenCalled();
+  });
+
+  it("refuses a theater key equal to the reveal key", async () => {
+    const storage = await loadOptions({ theaterEnabled: true, revealKey: "KeyS" });
+
+    theaterKeyButton().click();
+    pressKey("KeyS");
+
+    expect(theaterKeyButton().textContent).toBe("T");
+    expect(document.querySelector('[name="theaterKey"]')?.value).toBe("KeyT");
+    expect(status()).toContain("S is already the reveal key");
+    expect(storage.set).not.toHaveBeenCalled();
+  });
+
+  it("refuses a reveal key equal to the theater key", async () => {
+    const storage = await loadOptions({ subtitlesEnabled: true });
+
+    revealKeyButton().click();
+    pressKey("KeyT");
+
+    expect(revealKeyButton().textContent).toBe("S");
+    expect(document.querySelector('[name="revealKey"]')?.value).toBe("KeyS");
+    expect(status()).toContain("T is already the theater key");
+    expect(storage.set).not.toHaveBeenCalled();
+  });
+
+  it("does not preview the reveal while the theater key is being chosen", async () => {
+    await loadOptions({ subtitlesEnabled: true, theaterEnabled: true });
+
+    theaterKeyButton().click();
+    pressKey("KeyS");
+
+    expect(document.documentElement.classList.contains("dt-subtitles--revealed")).toBe(false);
+  });
+
+  // A reveal key of T from before theater mode clashes with the default
+  // theater key. Nothing is changed for the user; the clash is shown.
+  it("shows a stored clash on load while theater mode is on, marking both keys", async () => {
+    await loadOptions({ theaterEnabled: true, revealKey: "KeyT" });
+
+    expect(clashError().hidden).toBe(false);
+    expect(clashError().textContent).toBe("The theater key and the reveal key are both T. Choose a different theater key.");
+    expect(theaterKeyButton().getAttribute("aria-invalid")).toBe("true");
+    expect(revealKeyButton().getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("shows the clash as soon as theater mode is switched on, and not before", async () => {
+    await loadOptions({ revealKey: "KeyT" });
+
+    expect(clashError().hidden).toBe(true);
+    expect(theaterKeyButton().hasAttribute("aria-invalid")).toBe(false);
+
+    change('[name="theaterEnabled"]', (control) => { control.checked = true; });
+    expect(clashError().hidden).toBe(false);
+  });
+
+  it("keeps a stored clash as stored when another setting is saved", async () => {
+    const storage = await loadOptions({ theaterEnabled: true, revealKey: "KeyT" });
+
+    change('[name="theaterHideSidebar"]', (control) => { control.checked = true; });
+
+    expect(await lastSaved(storage)).toMatchObject({ revealKey: "KeyT", theaterKey: "KeyT" });
+  });
+
+  it("clears the clash once a different theater key is chosen", async () => {
+    const storage = await loadOptions({ theaterEnabled: true, revealKey: "KeyT" });
+
+    theaterKeyButton().click();
+    pressKey("KeyY");
+
+    expect(clashError().hidden).toBe(true);
+    expect(clashError().textContent).toBe("");
+    expect(theaterKeyButton().hasAttribute("aria-invalid")).toBe(false);
+    expect(revealKeyButton().hasAttribute("aria-invalid")).toBe(false);
+    expect(await lastSaved(storage)).toMatchObject({ revealKey: "KeyT", theaterKey: "KeyY" });
+  });
+
+  it("clears the clash once a different reveal key is chosen", async () => {
+    await loadOptions({ theaterEnabled: true, subtitlesEnabled: true, revealKey: "KeyT" });
+
+    revealKeyButton().click();
+    pressKey("KeyJ");
+
+    expect(clashError().hidden).toBe(true);
+  });
+});
 
 describe("options page layout", () => {
   const FEATURE_CONTROLS = {
@@ -477,6 +633,14 @@ describe("options page layout", () => {
       // so the line-level styles (including scale) apply as they do there.
       "#subtitle-preview .shaka-text-container > div > span",
       "#youtube-subtitle-preview .ytp-caption-window-container > .caption-window",
+    ],
+    "theater-feature": [
+      '[name="theaterEnabled"]',
+      "#theater-controls",
+      '[name="theaterHideSidebar"]',
+      "#theater-key-button",
+      '[name="theaterKey"]',
+      "#key-clash-error",
     ],
     "difficulty-feature": [
       '[name="difficultyEnabled"]',
@@ -496,11 +660,22 @@ describe("options page layout", () => {
     document.body.innerHTML = realOptionsMarkup;
   });
 
-  it("presents Subtitles first and Difficulty badges second, one card each", () => {
+  // The two player features sit together, ahead of the feature-frozen badges.
+  it("presents Subtitles, Theater mode, and Difficulty badges in that order, one card each", () => {
     const features = [...document.querySelectorAll("#settings-form > .feature")];
 
-    expect(features.map((section) => section.id)).toEqual(["subtitles-feature", "difficulty-feature"]);
-    expect(features.map((section) => section.querySelector("h2")?.textContent)).toEqual(["Subtitles", "Difficulty badges"]);
+    expect(features.map((section) => section.id)).toEqual(["subtitles-feature", "theater-feature", "difficulty-feature"]);
+    expect(features.map((section) => section.querySelector("h2")?.textContent))
+      .toEqual(["Subtitles", "Theater mode", "Difficulty badges"]);
+  });
+
+  // The clash must be obvious at a glance and announced to screen readers.
+  it("announces the key clash and ties it to the theater key", () => {
+    const error = document.querySelector("#key-clash-error");
+
+    expect(error?.getAttribute("role")).toBe("alert");
+    expect(error?.hidden).toBe(true);
+    expect(document.querySelector("#theater-key-button")?.getAttribute("aria-describedby")).toContain("key-clash-error");
   });
 
   it("says what the extension is, and that it is independent, under the heading", () => {

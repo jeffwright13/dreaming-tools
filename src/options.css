@@ -15,6 +15,7 @@
   --on-accent: #ffffff;
   --info: #2f6f9f;
   --on-info: #ffffff;
+  --error: #b3261e;
   --preview-frame: #26312c;
 
   color: var(--text);
@@ -35,6 +36,7 @@
     --on-accent: #ffffff;
     --info: #7db4df;
     --on-info: #121614;
+    --error: #f2948b;
     --preview-frame: #0d1110;
   }
 }
@@ -228,6 +230,21 @@ button {
 .key-button {
   font-family: ui-monospace, Menlo, monospace;
   min-width: 11.25rem;
+}
+
+/* A reveal/theater key clash must be obvious at a glance: both key buttons
+   are outlined, and the message under the theater key is in the error color. */
+.key-button[aria-invalid="true"] {
+  border-color: var(--error);
+  color: var(--error);
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+#key-clash-error {
+  color: var(--error);
+  font-weight: 600;
+  margin: 0.5rem 0 0;
 }
 
 .control-help {
