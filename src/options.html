@@ -59,10 +59,11 @@
               </label>
               <label>
                 Reveal key
-                <button id="reveal-key-button" class="secondary-button key-button" type="button" aria-describedby="reveal-key-help"></button>
+                <button id="reveal-key-button" class="secondary-button key-button" type="button" aria-describedby="reveal-key-help reveal-key-error"></button>
                 <input type="hidden" name="revealKey">
               </label>
               <small id="reveal-key-help" class="control-help">Click, then press a letter, digit, or punctuation key. Escape cancels.</small>
+              <p id="reveal-key-error" class="field-error" role="alert" hidden></p>
             </div>
           </fieldset>
           <div class="subsection">
@@ -120,11 +121,12 @@
               <h3>Key</h3>
               <label>
                 Theater key
-                <button id="theater-key-button" class="secondary-button key-button" type="button" aria-describedby="theater-key-help key-clash-error"></button>
+                <button id="theater-key-button" class="secondary-button key-button" type="button" aria-describedby="theater-key-help theater-key-error key-clash-error"></button>
                 <input type="hidden" name="theaterKey">
               </label>
               <small id="theater-key-help" class="control-help">Click, then press a letter, digit, or punctuation key. Escape cancels. It must differ from the reveal key.</small>
-              <p id="key-clash-error" role="alert" hidden></p>
+              <p id="theater-key-error" class="field-error" role="alert" hidden></p>
+              <p id="key-clash-error" class="field-error" role="alert" hidden></p>
             </div>
           </fieldset>
         </section>

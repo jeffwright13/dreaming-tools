@@ -44,10 +44,23 @@ describe("options page stylesheet", () => {
 
   // A key clash must be obvious at a glance: an outline on each clashing key
   // and the message in the error color, which has a dark-mode value too.
-  it("marks clashing keys and the clash message in the error color", () => {
+  it("marks refused or clashing keys and their messages in the error color", () => {
     expect(tokensIn(lightBlock).has("--error")).toBe(true);
-    expect(css).toMatch(/\.key-button\[aria-invalid="true"\]\s*\{[^}]*outline:[^}]*var\(--error\)/);
-    expect(css).toMatch(/#key-clash-error\s*\{[^}]*color:\s*var\(--error\)/);
+    expect(css).toMatch(/\.key-button\[aria-invalid="true"\][^{]*\{[^}]*outline:[^}]*var\(--error\)/);
+    expect(css).toMatch(/\.field-error\s*\{[^}]*color:\s*var\(--error\)/);
+  });
+
+  // The maintainer's choice: blue while waiting for a key, red when refused,
+  // and the page's green once a key is accepted, focus ring included.
+  it("draws a waiting key in the info blue and a settled key's focus ring in green", () => {
+    expect(css).toMatch(/\.key-button--capturing[^{]*\{[^}]*outline:[^}]*var\(--info\)/);
+    expect(css).toMatch(/\.key-button:focus-visible[^{]*\{[^}]*outline:[^}]*var\(--accent\)/);
+  });
+
+  // The browser's own focus ring (blue in Chrome) appears after a key press on
+  // a focused button; on a refused key it must be red too.
+  it("keeps the focus ring red on a refused or clashing key", () => {
+    expect(css).toMatch(/\.key-button\[aria-invalid="true"\]:focus-visible[^{]*\{[^}]*outline:[^}]*var\(--error\)/);
   });
 
   // Dreaming's duration pill sits in the thumbnail's lower-right corner.

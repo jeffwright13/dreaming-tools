@@ -31,6 +31,7 @@ const optionsMarkup = `
       <label id="auto-hide-control"><select name="revealAutoHide"><option value="0">Off</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></label>
       <button id="reveal-key-button" type="button"></button>
       <input type="hidden" name="revealKey">
+      <p id="reveal-key-error" hidden></p>
     </fieldset>
     <div id="subtitle-preview"><div class="shaka-text-container"><span>Hola</span></div></div>
     <input type="checkbox" name="theaterEnabled">
@@ -38,6 +39,7 @@ const optionsMarkup = `
       <input type="checkbox" name="theaterHideSidebar">
       <button id="theater-key-button" type="button"></button>
       <input type="hidden" name="theaterKey">
+      <p id="theater-key-error" hidden></p>
       <p id="key-clash-error" hidden></p>
     </fieldset>
     <button id="reset-options" type="button">Restore defaults</button>
@@ -470,7 +472,7 @@ describe("subtitle options", () => {
     keyButton().click();
     pressKey("Space");
     expect(keyButton().textContent).toBe("D");
-    expect(document.querySelector("#status")?.textContent).toContain("can't be used");
+    expect(document.querySelector("#reveal-key-error")?.textContent).toContain("can't be used");
     expect(document.querySelector('[name="revealKey"]')?.value).toBe("KeyD");
     expect(storage.set).not.toHaveBeenCalled();
   });
@@ -480,7 +482,9 @@ describe("theater options", () => {
   const theaterKeyButton = () => document.querySelector("#theater-key-button");
   const revealKeyButton = () => document.querySelector("#reveal-key-button");
   const clashError = () => document.querySelector("#key-clash-error");
-  const status = () => document.querySelector("#status")?.textContent;
+  const theaterKeyError = () => document.querySelector("#theater-key-error");
+  const revealKeyError = () => document.querySelector("#reveal-key-error");
+  const invalid = (button) => button.getAttribute("aria-invalid") === "true";
 
   function pressKey(code) {
     const event = new KeyboardEvent("keydown", { code, bubbles: true, cancelable: true });
@@ -531,7 +535,7 @@ describe("theater options", () => {
     theaterKeyButton().click();
     pressKey("Space");
     expect(theaterKeyButton().textContent).toBe("T");
-    expect(status()).toContain("can't be used as the theater key");
+    expect(theaterKeyError().textContent).toContain("can't be used as the theater key");
     expect(storage.set).not.toHaveBeenCalled();
   });
 
@@ -543,8 +547,69 @@ describe("theater options", () => {
 
     expect(theaterKeyButton().textContent).toBe("T");
     expect(document.querySelector('[name="theaterKey"]')?.value).toBe("KeyT");
-    expect(status()).toContain("S is already the reveal key");
+    expect(theaterKeyError().textContent).toBe("S is already the reveal key. Choose a different theater key.");
     expect(storage.set).not.toHaveBeenCalled();
+  });
+
+  // Found by hand on 2026-12-02: the refusal went only to the status line at
+  // the bottom of the page, out of sight, in the same green as "Saved.".
+  it("shows a refusal next to the key being chosen and marks only that key", async () => {
+    await loadOptions({ theaterEnabled: true, subtitlesEnabled: true });
+
+    theaterKeyButton().click();
+    pressKey("KeyS");
+
+    expect(theaterKeyError().hidden).toBe(false);
+    expect(invalid(theaterKeyButton())).toBe(true);
+    expect(invalid(revealKeyButton())).toBe(false);
+    expect(revealKeyError().hidden).toBe(true);
+    expect(document.querySelector("#status")?.textContent).toBe("");
+  });
+
+  it("clears a refusal when the next choice starts, and keeps it clear for a valid key", async () => {
+    const storage = await loadOptions({ theaterEnabled: true });
+
+    theaterKeyButton().click();
+    pressKey("KeyS");
+    theaterKeyButton().click();
+
+    expect(theaterKeyError().hidden).toBe(true);
+    expect(invalid(theaterKeyButton())).toBe(false);
+
+    pressKey("KeyY");
+    expect(theaterKeyError().hidden).toBe(true);
+    expect(invalid(theaterKeyButton())).toBe(false);
+    expect((await lastSaved(storage)).theaterKey).toBe("KeyY");
+  });
+
+  // Blue while waiting for a key, red when refused, the normal green after.
+  it("marks the key button as waiting only while a key is being chosen", async () => {
+    await loadOptions({ theaterEnabled: true, subtitlesEnabled: true });
+    const waiting = () => theaterKeyButton().classList.contains("key-button--capturing");
+
+    theaterKeyButton().click();
+    expect(waiting()).toBe(true);
+    pressKey("KeyS");
+    expect(waiting()).toBe(false);
+
+    theaterKeyButton().click();
+    revealKeyButton().click();
+    expect(waiting()).toBe(false);
+    expect(revealKeyButton().classList.contains("key-button--capturing")).toBe(true);
+    pressKey("Escape");
+    expect(revealKeyButton().classList.contains("key-button--capturing")).toBe(false);
+  });
+
+  it("clears a refusal when capture is cancelled", async () => {
+    await loadOptions({ theaterEnabled: true });
+
+    theaterKeyButton().click();
+    pressKey("Space");
+    theaterKeyButton().click();
+    pressKey("Escape");
+
+    expect(theaterKeyError().hidden).toBe(true);
+    expect(invalid(theaterKeyButton())).toBe(false);
   });
 
   it("refuses a reveal key equal to the theater key", async () => {
@@ -555,7 +620,10 @@ describe("theater options", () => {
 
     expect(revealKeyButton().textContent).toBe("S");
     expect(document.querySelector('[name="revealKey"]')?.value).toBe("KeyS");
-    expect(status()).toContain("T is already the theater key");
+    expect(revealKeyError().textContent).toBe("T is already the theater key. Choose a different reveal key.");
+    expect(revealKeyError().hidden).toBe(false);
+    expect(invalid(revealKeyButton())).toBe(true);
+    expect(invalid(theaterKeyButton())).toBe(false);
     expect(storage.set).not.toHaveBeenCalled();
   });
 
@@ -629,6 +697,7 @@ describe("options page layout", () => {
       '[name="revealMode"]',
       '[name="revealAutoHide"]',
       "#reveal-key-button",
+      "#reveal-key-error",
       // Same structure as the real player: a block line inside the container,
       // so the line-level styles (including scale) apply as they do there.
       "#subtitle-preview .shaka-text-container > div > span",
@@ -639,6 +708,7 @@ describe("options page layout", () => {
       "#theater-controls",
       '[name="theaterHideSidebar"]',
       "#theater-key-button",
+      "#theater-key-error",
       '[name="theaterKey"]',
       "#key-clash-error",
     ],
@@ -670,6 +740,16 @@ describe("options page layout", () => {
   });
 
   // The clash must be obvious at a glance and announced to screen readers.
+  it("announces a refused key next to its picker", () => {
+    for (const [button, error] of [["#reveal-key-button", "#reveal-key-error"], ["#theater-key-button", "#theater-key-error"]]) {
+      const message = document.querySelector(error);
+      expect(message?.getAttribute("role"), error).toBe("alert");
+      expect(message?.hidden, error).toBe(true);
+      expect(message?.classList.contains("field-error"), error).toBe(true);
+      expect(document.querySelector(button)?.getAttribute("aria-describedby"), button).toContain(error.slice(1));
+    }
+  });
+
   it("announces the key clash and ties it to the theater key", () => {
     const error = document.querySelector("#key-clash-error");
 

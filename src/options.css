@@ -232,16 +232,37 @@ button {
   min-width: 11.25rem;
 }
 
-/* A reveal/theater key clash must be obvious at a glance: both key buttons
-   are outlined, and the message under the theater key is in the error color. */
-.key-button[aria-invalid="true"] {
+/* Key buttons draw their own outline in three states, rather than the
+   browser's focus ring (blue in Chrome): green once a key is accepted,
+   red when it is refused or clashes, and blue while waiting for a key. */
+.key-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A refused key, or a reveal/theater key clash, must be obvious at a glance:
+   the key button turns red, and the message under it is in the error color.
+   The focus-visible rule keeps the browser's own focus ring (blue in Chrome,
+   shown after a key press on a focused button) from replacing the red. */
+.key-button[aria-invalid="true"],
+.key-button[aria-invalid="true"]:focus-visible {
   border-color: var(--error);
   color: var(--error);
   outline: 2px solid var(--error);
   outline-offset: 2px;
 }
 
-#key-clash-error {
+/* After the red rule, so a button waiting for a new key is blue even while
+   the stored keys clash. */
+.key-button.key-button--capturing,
+.key-button.key-button--capturing:focus-visible {
+  border-color: var(--info);
+  color: var(--info);
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+.field-error {
   color: var(--error);
   font-weight: 600;
   margin: 0.5rem 0 0;

@@ -23,6 +23,8 @@
   const theaterControls = document.querySelector("#theater-controls");
   const theaterKeyButton = document.querySelector("#theater-key-button");
   const clashError = document.querySelector("#key-clash-error");
+  const revealKeyError = document.querySelector("#reveal-key-error");
+  const theaterKeyError = document.querySelector("#theater-key-error");
   const subtitlePreviews = document.querySelectorAll("#subtitle-preview, #youtube-subtitle-preview");
   const resetButton = document.querySelector("#reset-options");
   const status = document.querySelector("#status");
@@ -45,12 +47,16 @@
 
   // The two key pickers. Each must differ from the other: choosing one's key
   // for the other is refused, in either direction.
+  // A refused key is reported under its own button, not in the status line,
+  // which sits at the bottom of the page, out of sight.
   const KEY_PICKERS = {
-    revealKey: { button: revealKeyButton, name: "reveal key", other: "theaterKey" },
-    theaterKey: { button: theaterKeyButton, name: "theater key", other: "revealKey" },
+    revealKey: { button: revealKeyButton, error: revealKeyError, name: "reveal key", other: "theaterKey" },
+    theaterKey: { button: theaterKeyButton, error: theaterKeyError, name: "theater key", other: "revealKey" },
   };
   // The setting whose new key is being chosen, or null.
   let capturingKey = null;
+  // Why each picker's last key was refused, until its next choice starts.
+  const keyRefusals = { revealKey: null, theaterKey: null };
 
   // Read each control directly rather than through FormData: FormData skips
   // controls inside a disabled fieldset, which would reset a switched-off
@@ -107,10 +113,22 @@
     }
   }
 
+  // A key button is red while its last key was refused or while theater mode
+  // is on with both keys equal; otherwise it has the normal look.
   function renderKeyButtons(settings) {
-    for (const [key, { button }] of Object.entries(KEY_PICKERS)) {
+    const clash = settings.theaterEnabled && keysClash(settings);
+    for (const [key, { button, error }] of Object.entries(KEY_PICKERS)) {
       if (key !== capturingKey) {
         button.textContent = formatKeyCode(settings[key]);
+      }
+      button.classList.toggle("key-button--capturing", key === capturingKey);
+      const refusal = keyRefusals[key];
+      error.hidden = refusal === null;
+      error.textContent = refusal ?? "";
+      if (refusal !== null || clash) {
+        button.setAttribute("aria-invalid", "true");
+      } else {
+        button.removeAttribute("aria-invalid");
       }
     }
   }
@@ -125,13 +143,6 @@
     clashError.textContent = clash
       ? `The theater key and the reveal key are both ${formatKeyCode(settings.theaterKey)}. Choose a different theater key.`
       : "";
-    for (const { button } of Object.values(KEY_PICKERS)) {
-      if (clash) {
-        button.setAttribute("aria-invalid", "true");
-      } else {
-        button.removeAttribute("aria-invalid");
-      }
-    }
   }
 
   function setPreviewRevealed(next) {
@@ -246,15 +257,13 @@
       return;
     }
 
-    const refusal = keyRefusal(event.code, key);
-    if (refusal) {
-      status.textContent = refusal;
+    keyRefusals[key] = keyRefusal(event.code, key);
+    if (keyRefusals[key] !== null) {
       renderPreview();
       return;
     }
 
     form.elements.namedItem(key).value = event.code;
-    status.textContent = "";
     renderPreview();
     // Setting a hidden input fires no change event, so save here.
     saveForm();
@@ -263,6 +272,7 @@
   for (const [key, { button }] of Object.entries(KEY_PICKERS)) {
     button.addEventListener("click", () => {
       capturingKey = key;
+      keyRefusals[key] = null;
       // Restores the other button's label if it was waiting for a key.
       renderKeyButtons(readForm());
       button.textContent = CAPTURE_PROMPT;
