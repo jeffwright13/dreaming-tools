@@ -50,6 +50,15 @@ Idea from 2026-12-02. It came out of the rejected idea of replacing Dreaming's p
 
 - **An extension page for browsing the catalog.** The extension already downloads each language's public catalog with difficulty data (`difficulty.js`, `credentials: "omit"`). The download happens only while the difficulty tool is on, and that tool is off by default, so the page would add a new reason to fetch the catalog, possibly with difficulty off. An extension page could list those videos and series with search, filtering by difficulty range, sorting, and grouping by series, and each result would link to its Dreaming watch page, so playback and watch-time tracking stay with Dreaming. The catalog download is already disclosed, but `PRIVACY.md` ties it to adding badges, so its wording probably needs to cover browsing. The page also needs its own on/off rule to fit off-by-default. To decide: which catalog fields are useful beyond difficulty (for example duration, level, guide, date); whether the page opens from the toolbar icon, the options page, or both; whether the 2026-11-19 badge freeze covers difficulty shown on an extension page (it is about badges in Dreaming's pages); and how a free account sees premium-only videos in the list, given that player enhancements must never bypass account tiers.
 
+  *Test plan.* Tests are written before the code:
+  1. **Unit tests (Vitest).**
+     - Filtering, sorting, and search live in a pure core module, like `difficulty-core.js`, and are tested there: inclusive difficulty bounds, videos with no difficulty, stable ordering on ties, empty results, and accent-insensitive search (`canción` found by `cancion`).
+     - Loading: the request uses `getCatalogUrl` with `credentials: "omit"`. Nothing is fetched while the page's own setting is off. A failed or malformed response shows an error instead of an empty or broken list, as the existing catalog-loading tests check for badges.
+     - Rendering: the catalog is remote data, so titles are set as text, never as HTML. Each result links to `https://app.dreaming.com/<language>/watch?id=<id>` only when the ID has the expected format.
+  2. **Package and permission tests.** `package.test.js` gains the new page's files in the package allowlist. The pinned permission test stays unchanged, which proves the page needs no new permission or host.
+  3. **Live Playwright suite.** This runs in the `logged-out` project, since the catalog is public and the page belongs to the extension. Open the page, check that the real catalog loads and that a filter narrows the list, and follow one link to a Dreaming watch page. This also catches catalog format changes on Dreaming's side.
+  4. **Premium-only videos.** Once their presentation is decided, add a unit test that they are shown that way and that the page never treats them as playable without an account that has access.
+
 ## Options page and subtitle presentation
 
 Ideas captured 2026-11-06 during PR #10 review. Choices are deferred until each item is planned.
