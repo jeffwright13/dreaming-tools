@@ -142,7 +142,10 @@ For every release:
 7. Build and inspect the store ZIP (`npm run package`, then `npm run package:verify`). Run the live suite and confirm that its test build in `dist/dev/` has the same SHA-256 as the release ZIP.
 8. Merge through `main`, create the version tag, and push tags.
 9. Create a GitHub Release with changes, known limitations, test results, and the exact ZIP.
-10. Upload the same ZIP to the Chrome Web Store and to Firefox Add-ons.
+10. Upload the same ZIP to the Chrome Web Store and to Firefox Add-ons. Only the name and version, and on Chrome the summary and icon, come from the package. Everything else on the listings is entered by hand in each dashboard, so compare it with `docs/STORE_LISTING.md` and update what changed:
+    - the detailed description and the Chrome test instructions;
+    - the AMO summary;
+    - the screenshots and the promo tile: regenerate them with `npm run store:screenshots`, after updating the tile's tagline in `scripts/store-screenshots.js` if the release adds a tool.
 11. Verify the published update on a clean profile.
 
 Prove the manual release process before automating publication. CI may build and validate artifacts, but store publishing should remain approval-gated.
