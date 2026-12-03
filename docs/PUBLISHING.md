@@ -46,7 +46,7 @@ Do not put Dreaming credentials, browser profiles, session cookies, or Chrome We
 - [x] Justify the `storage` permission as synchronized user preferences.
 - [x] Justify the `scripting` permission as re-injecting the extension's own packaged content script into Dreaming tabs that were open during an install or update, so they keep responding to settings changes. It injects only files from the package, never remote or generated code.
 - [x] Justify host access to `https://app.dreaming.com/*` as page enhancement and public catalog retrieval.
-- [x] Justify the content script on `https://www.youtube.com/embed/*` as applying the subtitle style to captions in the YouTube player that Dreaming embeds for some videos. There it only styles the caption display and listens for the reveal key, pressed in the player or relayed from the Dreaming page; it makes no network requests and collects no data.
+- [x] Justify the content script on `https://www.youtube.com/embed/*` as applying the subtitle style to captions in the YouTube player that Dreaming embeds for some videos. There it only styles the caption display, listens for the reveal key (pressed in the player or relayed from the Dreaming page), and passes a theater key press up to the Dreaming page (from 1.3.0); it makes no network requests and collects no data.
 - [x] Confirm that no remote code, analytics, advertising, credential access, or premium-access bypass exists.
 - [x] Run the release checks in `docs/TESTING.md`.
 - [x] Inspect the final ZIP manually before upload.
@@ -135,7 +135,7 @@ For every release:
 
    The runtime audit must report 0 vulnerabilities. Review the full audit's dev-dependency advisories rather than forcing breaking upgrades.
 
-4. Complete the required manual matrix in `docs/TESTING.md`. Also run the YouTube-served subtitle item of its Live-site smoke tests by hand, in the browser signed in to the free account: the live suite skips its YouTube spec (opt-in with `LIVE_YOUTUBE=1`), because YouTube does not play under automation.
+4. Complete the required manual matrix in `docs/TESTING.md`. Also run the YouTube-served subtitle item of its Live-site smoke tests by hand, in the browser signed in to the free account: the live suite skips its YouTube spec (opt-in with `LIVE_YOUTUBE=1`), because YouTube does not play under automation. Run the theater-mode items there by hand too (picture-in-picture, Firefox including the key inside a YouTube player, and YouTube on the free account), which the live suite cannot cover.
 5. Verify `package.json` and `manifest.json` versions match.
 6. Bump the version according to Semantic Versioning.
 7. Build and inspect the store ZIP (`npm run package`, then `npm run package:verify`). Run the live suite and confirm that its test build in `dist/dev/` has the same SHA-256 as the release ZIP.

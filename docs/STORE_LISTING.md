@@ -6,7 +6,7 @@ The text and answers to submit in the Chrome Web Store developer dashboard, kept
 
 **Name** (from the package): Dreaming Tools
 
-**Summary** (from the package, 132 characters at most): Companion tools for Dreaming: video difficulty ratings and series ranges, plus subtitle de-emphasis for listen-only practice.
+**Summary** (from the package, 132 characters at most): Companion tools for Dreaming: difficulty ratings and series ranges, subtitle de-emphasis for listening practice, and a theater mode.
 
 **Category:** Education
 
@@ -15,7 +15,7 @@ The text and answers to submit in the Chrome Web Store developer dashboard, kept
 **Detailed description** (plain text; the store does not render Markdown):
 
 ```text
-Two optional study aids for Dreaming's website (app.dreaming.com), for Spanish and French. Both are off until you switch them on in the options page, which opens by itself after you install.
+Three optional tools for Dreaming's website (app.dreaming.com), for Spanish and French. All are off until you switch them on in the options page, which opens by itself after you install.
 
 SUBTITLE DE-EMPHASIS, FOR LISTENING PRACTICE
 With subtitles on, it is tempting to read along instead of listening. This tool keeps the subtitles unreadable until you choose to see them:
@@ -23,6 +23,11 @@ With subtitles on, it is tempting to read along instead of listening. This tool 
 - Press a reveal key (S by default) to see them: while you hold the key, or as a toggle that can hide again after 3, 5, or 10 seconds.
 - Works on Dreaming's own player and on videos Dreaming serves through YouTube, windowed and in fullscreen.
 - The player's own subtitle setting stays in charge. With subtitles off, nothing changes.
+
+THEATER MODE
+- On a watch page, press T (or a key you choose) to let the video grow with your browser window, like YouTube's theater mode. Press it again to return to Dreaming's layout.
+- Optionally hide Dreaming's sidebar for an even larger picture.
+- Remembered on each device. Works on Dreaming's own player and on videos Dreaming serves through YouTube.
 
 DIFFICULTY BADGES
 - Shows Dreaming's difficulty rating on video cards and a difficulty range on series cards, using Dreaming's public catalog.
@@ -59,15 +64,15 @@ Dreaming Tools is an independent, unofficial project. It is not affiliated with,
 **Single purpose:**
 
 ```text
-Study aids for Dreaming's language-learning website (app.dreaming.com): subtitle de-emphasis for listening practice, and video difficulty ratings from Dreaming's public catalog.
+Study aids for Dreaming's language-learning website (app.dreaming.com): subtitle de-emphasis for listening practice, a theater mode that enlarges the video player, and video difficulty ratings from Dreaming's public catalog.
 ```
 
 **Permission justifications:**
 
-- `storage`: Saves the user's preferences (which tools are on, subtitle style, reveal key and mode, badge style, size, and position) with chrome.storage.sync.
+- `storage`: Saves the user's preferences (which tools are on, subtitle style, reveal key and mode, theater key and sidebar option, badge style, size, and position) with chrome.storage.sync, and whether theater mode is currently on, per device, with chrome.storage.local.
 - `scripting`: After an install or update, re-injects the extension's own packaged content scripts into Dreaming tabs that were already open, so they keep responding to settings changes without a reload. It injects only files from the package, never remote or generated code.
-- Host `https://app.dreaming.com/*`: Adds difficulty badges and subtitle styling to Dreaming pages, and downloads Dreaming's public video catalog (without cookies or credentials) to look up difficulty ratings.
-- Content script on `https://www.youtube.com/embed/*`: Dreaming plays some videos in an embedded YouTube player, whose captions are drawn inside that player. The script runs only when the player is embedded in a Dreaming page. It blurs, fades, or hides the captions and shows them when the reveal key is pressed. It does not read caption text, YouTube account data, or viewing activity, and makes no network requests.
+- Host `https://app.dreaming.com/*`: Adds difficulty badges, subtitle styling, and theater mode's layout to Dreaming pages, and downloads Dreaming's public video catalog (without cookies or credentials) to look up difficulty ratings.
+- Content script on `https://www.youtube.com/embed/*`: Dreaming plays some videos in an embedded YouTube player, whose captions are drawn inside that player. The script runs only when the player is embedded in a Dreaming page. It blurs, fades, or hides the captions and shows them when the reveal key is pressed, and passes a theater key press up to the Dreaming page, so theater mode works while the YouTube player has keyboard focus. It does not read caption text, YouTube account data, or viewing activity, and makes no network requests.
 
 **Remote code:** No. All code is in the package.
 
@@ -77,15 +82,16 @@ Study aids for Dreaming's language-learning website (app.dreaming.com): subtitle
 
 ## Test instructions tab
 
-The text submitted for reviewers (500 characters at most), copied from the dashboard on 2026-11-17. No reviewer credentials are given.
+The text to submit for reviewers (500 characters at most). The 1.2.0 text was copied from the dashboard on 2026-11-17; this version, for 1.3.0, adds theater mode. No reviewer credentials are given.
 
 ```text
-No login needed for badges; subtitles need a free Dreaming account (app.dreaming.com).
+Badges need no login; the other tools need a free Dreaming account (app.dreaming.com).
 
-1. In the options page that opens on install, switch on both tools.
-2. Badges: open app.dreaming.com/spanish/browse. Videos show a difficulty number, series a range.
+1. In the options page that opens on install, switch on all three tools.
+2. Badges: open app.dreaming.com/spanish/browse. Videos show a difficulty, series a range.
 3. Subtitles: sign in, play a video, turn on Subtitles in the player settings. They are blurred; hold S to reveal.
-4. The options page previews both tools; press S there too.
+4. Theater mode: on that page, press T. The video grows; T again restores it.
+5. The options page previews subtitles; press S there.
 ```
 
 ## Distribution
@@ -100,7 +106,7 @@ Submitted from 1.2.0 with the same ZIP as the Chrome Web Store. Mozilla shows th
 
 **Distribution:** listed ("On this site").
 
-**Summary** (250 characters at most): Companion tools for Dreaming: video difficulty ratings and series ranges, plus subtitle de-emphasis for listen-only practice. Unofficial and independent; collects no data.
+**Summary** (250 characters at most): Companion tools for Dreaming: difficulty ratings and series ranges, subtitle de-emphasis for listening practice, and a theater mode. Unofficial and independent; collects no data.
 
 **Category:** pick the closest education or language category the form offers.
 

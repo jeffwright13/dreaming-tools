@@ -27,7 +27,7 @@ Current features:
 
 - Difficulty badges (`difficultyEnabled`), described below. Feature-frozen since 2026-11-19: maintained, but no new features (see DECISIONS.md).
 - Subtitle de-emphasis (`subtitlesEnabled`), described in [Subtitles](#subtitles).
-- Theater mode (`theaterEnabled`), described in [Theater mode](#theater-mode). Not yet released: the privacy and store texts and the browser-level tests come before 1.3.0.
+- Theater mode (`theaterEnabled`), described in [Theater mode](#theater-mode). New in 1.3.0.
 
 ## Language selection
 
@@ -138,7 +138,7 @@ Subtitle settings and defaults: `subtitlesEnabled` off; `subtitleStyle` Blur; `r
 
 ## Theater mode
 
-Built in `theater.js` (the page feature, `createTheaterFeature`, and the frame relay, `createTheaterRelay`, with the message format they share) and `theater.css`, from the design agreed on 2026-12-02 (see DECISIONS.md). Not yet released: before 1.3.0 come the privacy and store texts below, and the fixture and live browser tests in the test plan (TODO.md, Player basics, with the probes behind the design).
+Built in `theater.js` (the page feature, `createTheaterFeature`, and the frame relay, `createTheaterRelay`, with the message format they share) and `theater.css`, from the design agreed on 2026-12-02 (see DECISIONS.md). New in 1.3.0. It is tested at all three automated layers: unit tests, fixture layout tests (`tests/browser/theater-layout.spec.js`), and a live spec (`tests/live/theater.logged-in.spec.js`), with hand checks in TESTING.md. The probes behind the design are in TODO.md, Player basics.
 
 Dreaming's watch page caps the player at about 884 CSS pixels wide in any wide window. `.ds-watch-page` has `max-width: 1320px`, and the 340px playlist and 32px gap sit beside the video. The only way to a bigger picture today is fullscreen. Theater mode lets the player grow with the browser window, as YouTube's theater mode does. It changes only the page layout around the player, never the player or what Dreaming offers.
 
@@ -179,12 +179,7 @@ In the short window both players fill the height exactly (600 − 120 = 480) at 
 
 **Fullscreen and picture-in-picture.** Theater mode changes only ancestors of the player, so fullscreen and picture-in-picture behave as without it. This is to be confirmed by the live and manual checks in the test plan.
 
-**Privacy and store texts.** CSS, a key listener, and one stored on/off state, with no new data collected or sent. The store texts that describe the YouTube script as caption-only must change, because the script now also relays the theater key:
-- `PRIVACY.md`: the preferences list gains the theater settings and the remembered state. The sentence saying the extension listens only for its reveal key must cover the theater key, including the embed-to-page message. Its description of the YouTube script ("Inside Dreaming it only blurs, fades, or hides YouTube's captions…") must mention the relay.
-- `STORE_LISTING.md`: the `storage` justification (the stored preferences) and the YouTube content-script justification.
-- `PUBLISHING.md`: the YouTube content-script justification.
-
-The store submissions change accordingly.
+**Privacy and store texts.** CSS, a key listener, and one stored on/off state, with no new data collected or sent. For 1.3.0, `PRIVACY.md` (effective 2026-12-02) lists the theater preferences and the per-device on/off state. It says the extension listens for the theater key as well as the reveal key, and that inside a YouTube embed a theater key press is passed to the Dreaming page as a message saying only that the key was pressed. `STORE_LISTING.md` and `PUBLISHING.md` describe the YouTube content script the same way, and the listing gains a Theater mode section.
 
 ## Dynamic content
 
@@ -214,7 +209,7 @@ Automated unit and DOM tests are required for every change. Fixture-based browse
 
 ## Security and privacy
 
-Request only synchronized storage, Dreaming host access, and a content script for YouTube embedded players that acts only when embedded directly in Dreaming. Catalog requests must omit credentials. Store only normalized display and keyboard preferences. Do not add analytics, advertising, remote code, credential access, cookie access, account-data collection, or premium-access bypass. Public disclosures live in `PRIVACY.md` and `SECURITY.md`.
+Request only storage (synchronized preferences, plus theater mode's local on/off state), Dreaming host access, and a content script for YouTube embedded players that acts only when embedded directly in Dreaming. Catalog requests must omit credentials. Store only normalized display and keyboard preferences, synchronized, and theater mode's on/off state, per device in `chrome.storage.local`. Do not add analytics, advertising, remote code, credential access, cookie access, account-data collection, or premium-access bypass. Public disclosures live in `PRIVACY.md` and `SECURITY.md`.
 
 ## Failure behavior
 
