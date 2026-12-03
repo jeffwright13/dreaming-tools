@@ -165,6 +165,8 @@ Each run loads the extension from a new temporary folder, so Chrome treats it as
 
 #### What the suite covers
 
+Run on 2026-12-02 (theater mode, before 1.3.0): Chromium 57 passed and 10 skipped. That includes the 11 theater tests below, and the 8 YouTube subtitle tests skipped as opt-in. One failure was a stale `options.spec.js` check, fixed: since PR #51, a refused key's message appears under its own button, not in the status line, and the test now also checks it is in view.
+
 Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 20 of 20; the test build matched the release ZIP's SHA-256. Firefox was checked by hand (see the release browser matrix). Results on 1.1.0, 2026-11-13: Chromium 44 passed and 2 skipped; Edge logged-out 20 of 20; the test build matched the release ZIP's SHA-256. On 1.0.0, 2026-11-11: Chromium 43 passed and 2 skipped; Edge logged-out 19 of 19. On 0.10.2 the Hold reveal test failed once (see TODO.md). On 0.10.1 the results held across two consecutive full runs, and the logged-out project also passed in Edge, 19 of 19.
 
 **Logged out**
@@ -173,7 +175,7 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - auto-save and reload
   - light and dark theme
   - Hold and Toggle previews by key and mouse
-  - choosing a reveal key
+  - choosing a reveal key, and a refused key's message showing in view under its button
   - ignored keys
   - the badge preview
   - Restore defaults
@@ -216,13 +218,26 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - watch-page chips (`Difficulty N` and the series range) matching the catalog, and following client-side navigation to another free video
 
   My list skips because it is empty.
+- **`theater.logged-in.spec.js` (11).** Theater mode on Dreaming's player and on a YouTube-served video. Sizes are read from the page, apart from `theater.css`'s 120px offset; the fixture tests pin the exact numbers. On each player:
+  - `T` grows the player at its own ratio, within the window height, with the playlist below; `T` again restores the page exactly
+  - in a 600px-tall window the player fills the height exactly
+  - hiding the sidebar widens it further
+  - a reload keeps theater mode on
+
+  Also:
+  - `T` with focus inside the YouTube frame, with subtitles off (the relay). This needs only focus, not playback.
+  - theater mode survives entering and leaving the Dreaming player's fullscreen
+  - **all three features together** (the live layer of the inter-feature tests in TODO.md): with theater mode, Blur, and chips on, revealing works and keeps theater mode. Switching subtitles off, then badges off, leaves the player's box unchanged. Switching theater mode off keeps Blur.
+
+  Each test starts with theater mode not remembered, and leaves theater mode, subtitles, and badges off for the other specs. The extension's storage lasts for the whole run.
 
 Two deliberate breaks were caught:
 - With auto-save disabled, 5 options tests failed.
 - With the reveal removed from `subtitles.css`, the 7 tests that check what is visible on both players failed.
 
 **Still manual:**
-- picture-in-picture
+- picture-in-picture, including while theater mode is on
+- theater mode in Firefox, including `T` with focus inside a YouTube embed (Firefox cannot be automated here)
 - switching to a real second window
 - a comment box, which needs an account that can comment
 - My list, which needs saved items

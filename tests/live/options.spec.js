@@ -181,7 +181,11 @@ test("choosing a reveal key records it, and only the new key reveals", async ({ 
 
   await keyButton.click();
   await page.keyboard.press("Space");
-  await expect(page.locator("#status")).toContainText("can't be used as the reveal key");
+  // Under the key's own button, in view: in the status line at the bottom
+  // of the page it went unseen (found by hand, 2026-12-02).
+  const refusal = page.locator("#reveal-key-error");
+  await expect(refusal).toContainText("can't be used as the reveal key");
+  await expect(refusal).toBeInViewport();
   await page.keyboard.press("Escape");
   await expect(keyButton).toHaveText("J");
   await expect.poll(getSettings).toMatchObject({ revealKey: "KeyJ" });
