@@ -27,22 +27,32 @@ npm run test:coverage
 
 Coverage thresholds are enforced in `vitest.config.js`. These tests do not prove that a real browser can load or render the packaged extension.
 
-### Fixture-based browser tests — planned
+### Fixture-based browser tests
 
-Add browser tests that load the real unpacked extension against local HTML fixtures representing Browse, Library, Series, and dynamic modal states. This layer should verify:
+`tests/browser/` renders the extension's styles on local copies of Dreaming's layout, in headless Chromium through Playwright (`playwright.browser.config.js`). jsdom has no layout engine, so the unit tests cannot see sizes or positions. The fixtures need no account or network, so this layer runs in CI too, after the unit tests.
 
-- Manifest V3 extension loading
-- Content-script injection
-- Badge placement and styles
-- All three behavior modes
-- Settings persistence and live updates
-- Dynamic cards and modals
-- Absence of duplicate native badges
-- No unexpected console errors or network destinations
-- Subtitle layout: with fixtures that mirror Dreaming's Shaka subtitle container and YouTube's caption structure, each subtitle style keeps the caption on screen and above the progress bar at both a windowed and a fullscreen-sized viewport, and revealing restores the player's own position. jsdom has no layout engine, so the unit tests cannot cover this; a CSS bug that hid YouTube captions in windowed mode passed all unit tests before being found live.
-- The options page renders and its subtitle preview applies each style
+Run:
 
-Use the Playwright runner already set up for the live-site tests below (see `DECISIONS.md`), as a separate command (for example `npm run test:browser`) so `npm test` stays fast. Branded Chrome ignores `--load-extension` in recent versions, so extension-loading tests need Edge, Chrome for Testing, or Chromium; layout tests that only need `subtitles.css` and a fixture page do not load the extension at all. Use local fixtures so CI needs no Dreaming account. Fixtures encode our understanding of Dreaming's and YouTube's markup, so they guard against regressions in our code but do not replace the live-site smoke tests below.
+```bash
+npm run test:browser
+```
+
+Covered so far: theater-mode layout (`theater-layout.spec.js`), for Dreaming's 16:9 player and the 2:1 YouTube slot. `fixtures/watch-page.html` keeps only what decides the player's size, with Dreaming's `ds-` classes and the rules and sizes read from the live site on 2026-12-02, and loads the real `src/theater.css`. The tests check that the player:
+- grows to the available width in a tall window;
+- fits the window height exactly in a short one;
+- keeps the playlist below it at the same width and a real height;
+- spans the full width with the sidebar hidden;
+- applies at 800px wide;
+- returns to the exact normal layout when switched off.
+
+A last test checks that a page without `.ds-watch-page` does not change. The first test in each group calibrates the fixture: with theater mode off it must reproduce the live 732px-wide player, so a fixture that drifted from Dreaming fails instead of passing meaninglessly. Each layout rule was also broken on purpose once to confirm a test catches it (no playlist height, no 2:1 ratio, an unscoped sidebar rule).
+
+Fixtures encode our understanding of Dreaming's and YouTube's markup, so they guard against regressions in our code but do not replace the live-site tests below. When the live suite finds Dreaming's layout changed, re-measure and update the fixture with it.
+
+Still to add to this layer:
+- Subtitle layout: with fixtures that mirror Dreaming's Shaka subtitle container and YouTube's caption structure, each subtitle style keeps the caption on screen and above the progress bar at both a windowed and a fullscreen-sized viewport, and revealing restores the player's own position. A CSS bug that hid YouTube captions in windowed mode passed all unit tests before being found live.
+- The options page renders, and its subtitle preview applies each style.
+- Tests that load the real unpacked extension against local fixtures representing Browse, Library, Series, and dynamic modal states: extension loading, content-script injection, badge placement and styles, behavior modes, settings persistence and live updates, dynamic cards and modals, no duplicate native badges, and no unexpected console errors or network destinations. Branded Chrome ignores `--load-extension` in recent versions, so these need Edge, Chrome for Testing, or Chromium; layout tests that only need a stylesheet and a fixture page do not load the extension.
 
 ### Live-site smoke tests
 
@@ -71,6 +81,11 @@ Test these views where available:
 - Subtitles on a YouTube-served video, in both windowed and fullscreen (by hand only while the automated YouTube spec is opt-in; these cover its cases): with YouTube's CC on, captions follow each style (Blur, Small and faint, Hidden) in their normal position during playback (while paused, YouTube places them over its progress bar and "More videos" strip, revealed or not, seen 2026-12-02: not a fault), and stay above the controls in fullscreen; holding the reveal key shows YouTube's own style, both after clicking inside the YouTube player and with focus on the Dreaming page; in Toggle mode a press reveals, a second press hides, and auto-hide hides after its delay; switching to another window while revealed with focus on the Dreaming page hides the captions again; with CC off, the reveal key shows nothing
 - Subtitles in picture-in-picture: on a Dreaming-player video with subtitles on, switching tabs opens picture-in-picture, and its subtitles appear at normal size and readable (known limitation; the tool does not reach that window). YouTube-served videos do not open picture-in-picture on a tab switch
 - Difficulty badges and subtitles switched on together, separately, and both off on a watch page, for both a Dreaming-player video and a YouTube-served video
+- Theater mode, on a Dreaming-player video and a YouTube-served video (the free account): the theater key grows the player and the playlist moves below; pressing it again restores Dreaming's layout; Also hide the sidebar widens it further; it is remembered after a reload and in a new tab. Most of this is automated (`theater.logged-in.spec.js`); by hand, check it looks right
+- Theater mode with focus inside a YouTube player: clicking into the player and pressing the theater key switches theater mode. In Firefox specifically: the page accepts the message only if it comes from one of its own YouTube frames, and Firefox's wrappers may make that comparison fail, which would leave the key silently doing nothing
+- Theater mode with picture-in-picture: on a Dreaming-player video in theater mode, switching tabs opens picture-in-picture as without theater mode, and returning restores the theater layout
+- Theater mode with subtitle de-emphasis on both players: each style applies at the larger size and the reveal key works; on Dreaming's player the captions stay at their usual 18px (see TODO.md, caption size)
+- Options page, Theater mode card: choosing the reveal key as the theater key, or the theater key as the reveal key, is refused with a message in red under that key's button; a stored clash (reveal key T) shows the clash error while theater mode is on
 - Enhanced everywhere and Fill missing only
 - Enhanced and Dreaming styles
 - Small, Medium, and Large sizes
@@ -155,6 +170,8 @@ Each run loads the extension from a new temporary folder, so Chrome treats it as
 
 #### What the suite covers
 
+Run on 2026-12-02 (theater mode, before 1.3.0): Chromium 57 passed and 10 skipped. That includes the 11 theater tests below, and the 8 YouTube subtitle tests skipped as opt-in. One failure was a stale `options.spec.js` check, fixed: since PR #51, a refused key's message appears under its own button, not in the status line, and the test now also checks it is in view.
+
 Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 20 of 20; the test build matched the release ZIP's SHA-256. Firefox was checked by hand (see the release browser matrix). Results on 1.1.0, 2026-11-13: Chromium 44 passed and 2 skipped; Edge logged-out 20 of 20; the test build matched the release ZIP's SHA-256. On 1.0.0, 2026-11-11: Chromium 43 passed and 2 skipped; Edge logged-out 19 of 19. On 0.10.2 the Hold reveal test failed once (see TODO.md). On 0.10.1 the results held across two consecutive full runs, and the logged-out project also passed in Edge, 19 of 19.
 
 **Logged out**
@@ -163,7 +180,7 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - auto-save and reload
   - light and dark theme
   - Hold and Toggle previews by key and mouse
-  - choosing a reveal key
+  - choosing a reveal key, and a refused key's message showing in view under its button
   - ignored keys
   - the badge preview
   - Restore defaults
@@ -206,13 +223,26 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - watch-page chips (`Difficulty N` and the series range) matching the catalog, and following client-side navigation to another free video
 
   My list skips because it is empty.
+- **`theater.logged-in.spec.js` (11).** Theater mode on Dreaming's player and on a YouTube-served video. Sizes are read from the page, apart from `theater.css`'s 120px offset; the fixture tests pin the exact numbers. On each player:
+  - `T` grows the player at its own ratio, within the window height, with the playlist below; `T` again restores the page exactly
+  - in a 600px-tall window the player fills the height exactly
+  - hiding the sidebar widens it further
+  - a reload keeps theater mode on
+
+  Also:
+  - `T` with focus inside the YouTube frame, with subtitles off (the relay). This needs only focus, not playback.
+  - theater mode survives entering and leaving the Dreaming player's fullscreen
+  - **all three features together** (the live layer of the inter-feature tests in TODO.md): with theater mode, Blur, and chips on, revealing works and keeps theater mode. Switching subtitles off, then badges off, leaves the player's box unchanged. Switching theater mode off keeps Blur.
+
+  Each test starts with theater mode not remembered, and leaves theater mode, subtitles, and badges off for the other specs. The extension's storage lasts for the whole run.
 
 Two deliberate breaks were caught:
 - With auto-save disabled, 5 options tests failed.
 - With the reveal removed from `subtitles.css`, the 7 tests that check what is visible on both players failed.
 
 **Still manual:**
-- picture-in-picture
+- picture-in-picture, including while theater mode is on
+- theater mode in Firefox, including `T` with focus inside a YouTube embed (Firefox cannot be automated here)
 - switching to a real second window
 - a comment box, which needs an account that can comment
 - My list, which needs saved items

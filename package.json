@@ -8,6 +8,7 @@
     "package": "node scripts/package-extension.js",
     "package:verify": "node scripts/package-extension.js --verify",
     "package:dev": "node scripts/package-extension.js --dev",
+    "test:browser": "playwright test --config playwright.browser.config.js",
     "test:live": "npm run package:dev && playwright test",
     "test:live:login": "npm run package:dev && node tests/live/login.js",
     "store:screenshots": "npm run package:dev && node scripts/store-screenshots.js"

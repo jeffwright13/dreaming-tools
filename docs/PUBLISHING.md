@@ -43,10 +43,10 @@ Do not put Dreaming credentials, browser profiles, session cookies, or Chrome We
 - [x] Add icons, at least one compliant screenshot, a short description, a detailed description, and support information. The listing text and privacy-tab answers are drafted in `docs/STORE_LISTING.md`.
 - [x] Link to the repository `PRIVACY.md` using a stable public URL.
 - [x] Complete the privacy questionnaire consistently with `PRIVACY.md` and `SECURITY.md`.
-- [x] Justify the `storage` permission as synchronized user preferences.
+- [x] Justify the `storage` permission as synchronized user preferences, plus theater mode's per-device on/off state in `chrome.storage.local` (from 1.3.0).
 - [x] Justify the `scripting` permission as re-injecting the extension's own packaged content script into Dreaming tabs that were open during an install or update, so they keep responding to settings changes. It injects only files from the package, never remote or generated code.
 - [x] Justify host access to `https://app.dreaming.com/*` as page enhancement and public catalog retrieval.
-- [x] Justify the content script on `https://www.youtube.com/embed/*` as applying the subtitle style to captions in the YouTube player that Dreaming embeds for some videos. There it only styles the caption display and listens for the reveal key, pressed in the player or relayed from the Dreaming page; it makes no network requests and collects no data.
+- [x] Justify the content script on `https://www.youtube.com/embed/*` as applying the subtitle style to captions in the YouTube player that Dreaming embeds for some videos. There it only styles the caption display, listens for the reveal key (pressed in the player or relayed from the Dreaming page), and passes a theater key press up to the Dreaming page (from 1.3.0); it makes no network requests and collects no data.
 - [x] Confirm that no remote code, analytics, advertising, credential access, or premium-access bypass exists.
 - [x] Run the release checks in `docs/TESTING.md`.
 - [x] Inspect the final ZIP manually before upload.
@@ -128,13 +128,14 @@ For every release:
    npm ci
    npm test
    npm run test:coverage
+   npm run test:browser
    npm audit --omit=dev
    npm audit
    ```
 
    The runtime audit must report 0 vulnerabilities. Review the full audit's dev-dependency advisories rather than forcing breaking upgrades.
 
-4. Complete the required manual matrix in `docs/TESTING.md`. Also run the YouTube-served subtitle item of its Live-site smoke tests by hand, in the browser signed in to the free account: the live suite skips its YouTube spec (opt-in with `LIVE_YOUTUBE=1`), because YouTube does not play under automation.
+4. Complete the required manual matrix in `docs/TESTING.md`. Also run the YouTube-served subtitle item of its Live-site smoke tests by hand, in the browser signed in to the free account: the live suite skips its YouTube spec (opt-in with `LIVE_YOUTUBE=1`), because YouTube does not play under automation. Run the theater-mode items there by hand too (picture-in-picture, Firefox including the key inside a YouTube player, and YouTube on the free account), which the live suite cannot cover.
 5. Verify `package.json` and `manifest.json` versions match.
 6. Bump the version according to Semantic Versioning.
 7. Build and inspect the store ZIP (`npm run package`, then `npm run package:verify`). Run the live suite and confirm that its test build in `dist/dev/` has the same SHA-256 as the release ZIP.
@@ -165,4 +166,4 @@ This should be occasional maintenance, but a Dreaming frontend redesign may requ
 
 Microsoft Edge is an initial compatibility target because it uses Chromium and can install Chrome Web Store extensions. A separate Edge Add-ons listing is optional and should be considered only after Chrome publication is stable.
 
-Firefox is not currently supported. Treat Firefox as a separate feature requiring manifest/API review, automated testing, manual validation, packaging, and its own store/privacy submission. Do not claim Firefox compatibility before that work is complete.
+Firefox is supported from 1.2.0 and published on Firefox Add-ons with the same ZIP as the Chrome Web Store (see 6a). Its checks are manual, because the live Playwright suite cannot load an extension into Firefox (see `docs/TESTING.md`). Firefox-specific behavior, such as how its content scripts see page objects, is checked by hand before each release.

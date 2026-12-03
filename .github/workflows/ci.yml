@@ -37,6 +37,15 @@ jobs:
       - name: Run tests with coverage
         run: npm run test:coverage
 
+      # Fixture-based browser tests: the extension's styles on local copies of
+      # Dreaming's layout. They need no account or network, unlike the live
+      # suite, which stays local.
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+
+      - name: Run fixture-based browser tests
+        run: npm run test:browser
+
       # The extension ships no npm packages, so only runtime dependencies can
       # reach users; an advisory there fails the build. Dev tooling (Vitest,
       # Vite) is audited too, but only reported, so an advisory with no fixed
@@ -51,10 +60,12 @@ jobs:
       - name: Validate manifest
         run: |
           node --check src/settings.js
+          node --check src/keys.js
           node --check src/difficulty-core.js
           node --check src/difficulty.js
           node --check src/subtitles-core.js
           node --check src/subtitles.js
+          node --check src/theater.js
           node --check src/content.js
           node --check src/background.js
           node --check src/options.js
