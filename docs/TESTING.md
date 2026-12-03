@@ -27,22 +27,32 @@ npm run test:coverage
 
 Coverage thresholds are enforced in `vitest.config.js`. These tests do not prove that a real browser can load or render the packaged extension.
 
-### Fixture-based browser tests — planned
+### Fixture-based browser tests
 
-Add browser tests that load the real unpacked extension against local HTML fixtures representing Browse, Library, Series, and dynamic modal states. This layer should verify:
+`tests/browser/` renders the extension's styles on local copies of Dreaming's layout, in headless Chromium through Playwright (`playwright.browser.config.js`). jsdom has no layout engine, so the unit tests cannot see sizes or positions. The fixtures need no account or network, so this layer runs in CI too, after the unit tests.
 
-- Manifest V3 extension loading
-- Content-script injection
-- Badge placement and styles
-- All three behavior modes
-- Settings persistence and live updates
-- Dynamic cards and modals
-- Absence of duplicate native badges
-- No unexpected console errors or network destinations
-- Subtitle layout: with fixtures that mirror Dreaming's Shaka subtitle container and YouTube's caption structure, each subtitle style keeps the caption on screen and above the progress bar at both a windowed and a fullscreen-sized viewport, and revealing restores the player's own position. jsdom has no layout engine, so the unit tests cannot cover this; a CSS bug that hid YouTube captions in windowed mode passed all unit tests before being found live.
-- The options page renders and its subtitle preview applies each style
+Run:
 
-Use the Playwright runner already set up for the live-site tests below (see `DECISIONS.md`), as a separate command (for example `npm run test:browser`) so `npm test` stays fast. Branded Chrome ignores `--load-extension` in recent versions, so extension-loading tests need Edge, Chrome for Testing, or Chromium; layout tests that only need `subtitles.css` and a fixture page do not load the extension at all. Use local fixtures so CI needs no Dreaming account. Fixtures encode our understanding of Dreaming's and YouTube's markup, so they guard against regressions in our code but do not replace the live-site smoke tests below.
+```bash
+npm run test:browser
+```
+
+Covered so far: theater-mode layout (`theater-layout.spec.js`), for Dreaming's 16:9 player and the 2:1 YouTube slot. `fixtures/watch-page.html` keeps only what decides the player's size, with Dreaming's `ds-` classes and the rules and sizes read from the live site on 2026-12-02, and loads the real `src/theater.css`. The tests check that the player:
+- grows to the available width in a tall window;
+- fits the window height exactly in a short one;
+- keeps the playlist below it at the same width and a real height;
+- spans the full width with the sidebar hidden;
+- applies at 800px wide;
+- returns to the exact normal layout when switched off.
+
+A last test checks that a page without `.ds-watch-page` does not change. The first test in each group calibrates the fixture: with theater mode off it must reproduce the live 732px-wide player, so a fixture that drifted from Dreaming fails instead of passing meaninglessly. Each layout rule was also broken on purpose once to confirm a test catches it (no playlist height, no 2:1 ratio, an unscoped sidebar rule).
+
+Fixtures encode our understanding of Dreaming's and YouTube's markup, so they guard against regressions in our code but do not replace the live-site tests below. When the live suite finds Dreaming's layout changed, re-measure and update the fixture with it.
+
+Still to add to this layer:
+- Subtitle layout: with fixtures that mirror Dreaming's Shaka subtitle container and YouTube's caption structure, each subtitle style keeps the caption on screen and above the progress bar at both a windowed and a fullscreen-sized viewport, and revealing restores the player's own position. A CSS bug that hid YouTube captions in windowed mode passed all unit tests before being found live.
+- The options page renders, and its subtitle preview applies each style.
+- Tests that load the real unpacked extension against local fixtures representing Browse, Library, Series, and dynamic modal states: extension loading, content-script injection, badge placement and styles, behavior modes, settings persistence and live updates, dynamic cards and modals, no duplicate native badges, and no unexpected console errors or network destinations. Branded Chrome ignores `--load-extension` in recent versions, so these need Edge, Chrome for Testing, or Chromium; layout tests that only need a stylesheet and a fixture page do not load the extension.
 
 ### Live-site smoke tests
 

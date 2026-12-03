@@ -128,6 +128,7 @@ For every release:
    npm ci
    npm test
    npm run test:coverage
+   npm run test:browser
    npm audit --omit=dev
    npm audit
    ```

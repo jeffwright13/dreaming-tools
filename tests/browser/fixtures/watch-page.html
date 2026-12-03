@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Watch page fixture</title>
+<!--
+  A stripped-down copy of Dreaming's watch-page layout, for theater.css. It
+  keeps only what decides the player's size, using Dreaming's own ds- classes
+  and the rules and sizes read from the live site on 2026-12-02 (docs/SPEC.md,
+  Theater mode): each of Dreaming's rules here is a single class, as there.
+  The player slot's inline aspect-ratio is set by the test (16 / 9 for
+  Dreaming's player, 2 / 1 for the YouTube slot). This encodes our
+  understanding of Dreaming's markup; the live suite checks the real page.
+-->
+<style>
+  :root { --sidebar-width: 256px; }
+  body { margin: 0; font-family: sans-serif; }
+  .ds-sidebar-area { position: fixed; inset: 0 auto 0 0; width: var(--sidebar-width); background: #eee; }
+  .ds-top-navbar-area { position: fixed; top: 0; left: var(--sidebar-width); right: 0; height: 56px; background: #ddd; }
+  .ds-content-area { margin-left: var(--sidebar-width); padding-top: 56px; }
+  .ds-watch-page { box-sizing: border-box; margin: 0 auto; max-width: 1320px; padding: 32px; }
+  .ds-watch-page__sections { display: flex; flex: 1 1 0%; flex-direction: row; gap: 32px; }
+  .ds-video-section { display: flex; flex: 1 1 0%; flex-direction: column; width: 100%; }
+  .ds-video-section__player { background: #000; width: 100%; }
+  .ds-video-section__information { height: 200px; }
+  /* The playlist's contents are absolutely positioned, as on Dreaming. */
+  .ds-playlist-section { max-width: 340px; position: relative; width: 100%; }
+  .ds-playlist-section__card { inset: 0; overflow: auto; position: absolute; }
+  /* Below this width Dreaming hides the sidebar and shows a bottom bar. */
+  @media (max-width: 991.98px) {
+    .ds-sidebar-area { display: none; }
+    .ds-content-area { margin-left: 0; }
+    .ds-top-navbar-area { left: 0; }
+    .ds-watch-page__sections { flex-direction: column; }
+    .ds-playlist-section { max-width: none; }
+  }
+</style>
+<link rel="stylesheet" href="../../../src/theater.css">
+</head>
+<body>
+  <nav class="ds-sidebar-area">Sidebar</nav>
+  <header class="ds-top-navbar-area">Top bar</header>
+  <main class="ds-content-area">
+    <div class="ds-watch-page">
+      <div class="ds-watch-page__sections">
+        <section class="ds-video-section">
+          <div class="ds-video-section__player" style="aspect-ratio: 16 / 9;"></div>
+          <div class="ds-video-section__information">Title, badges, comments</div>
+        </section>
+        <aside class="ds-playlist-section">
+          <div class="ds-playlist-section__card">Playlist</div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
