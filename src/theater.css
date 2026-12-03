@@ -1,0 +1,64 @@
+/*
+ * Theater mode. The theater feature sets dt-theater on <html> while theater
+ * mode is on, and dt-theater--hide-sidebar with it when that option is on.
+ * Every rule also requires a watch page (:has(.ds-watch-page)): the classes
+ * stay on <html> after client-side navigation, and other pages must not
+ * change.
+ *
+ * Only ancestors of the player change. Each player fills its slot
+ * (.ds-video-section__player), whose height comes from an inline
+ * aspect-ratio, so widening the video section enlarges the player with no
+ * script. The width is the smaller of the available width and what the
+ * window's height allows at the slot's ratio. CSS cannot read the inline
+ * ratio, so it is set here: 16:9 for Dreaming's player, 2:1 for the YouTube
+ * slot (both measured live on 2026-12-02).
+ *
+ * No !important: verified live on 2026-12-02, each Dreaming rule overridden
+ * here is a single class, and --sidebar-width is set on :root in a
+ * stylesheet, not inline, so these more specific selectors win.
+ */
+:root.dt-theater:has(.ds-watch-page) {
+  /* The space above the player: the top bar plus the page's padding. */
+  --dt-theater-top-offset: 120px;
+  /* The playlist's height leaves room for its own header and the top bar. */
+  --dt-theater-playlist-offset: 160px;
+  --dt-theater-ratio: calc(16 / 9);
+}
+
+:root.dt-theater:has(.ds-watch-page):has(.ds-youtube-player) {
+  --dt-theater-ratio: 2;
+}
+
+:root.dt-theater:has(.ds-watch-page) .ds-watch-page {
+  max-width: none;
+}
+
+/* The playlist moves below the video, centered at the same width. */
+:root.dt-theater:has(.ds-watch-page) .ds-watch-page__sections {
+  align-items: center;
+  flex-direction: column;
+}
+
+:root.dt-theater:has(.ds-watch-page) .ds-video-section,
+:root.dt-theater:has(.ds-watch-page) .ds-playlist-section {
+  flex: none;
+  max-width: none;
+  width: min(100%, calc((100vh - var(--dt-theater-top-offset)) * var(--dt-theater-ratio)));
+}
+
+/* The playlist's contents are absolutely positioned, so in a column it
+   collapses to 0px without an explicit height. */
+:root.dt-theater:has(.ds-watch-page) .ds-playlist-section {
+  height: calc(100vh - var(--dt-theater-playlist-offset));
+}
+
+/* Dreaming's top bar, content area, and sidebar all read --sidebar-width.
+   Below 991.98px Dreaming hides the sidebar itself and shows a bottom bar,
+   which this leaves alone. */
+:root.dt-theater.dt-theater--hide-sidebar:has(.ds-watch-page) {
+  --sidebar-width: 0px;
+}
+
+:root.dt-theater.dt-theater--hide-sidebar:has(.ds-watch-page) .ds-sidebar-area {
+  display: none;
+}

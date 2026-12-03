@@ -44,7 +44,7 @@ The goal is for Dreaming's player to do the basic things YouTube's player does (
     - **Captions.** Blur applied at the larger size. YouTube's captions scaled with the player, from about 15 to about 25 CSS px tall, at the same relative height.
     - **Reveal key.** In Toggle mode, the reveal key showed sharp captions in YouTube's own style.
     - **Paused overlap.** While paused, captions sit over YouTube's progress bar and "More videos" strip in both layouts, revealed or not. This is YouTube's own placement. During playback the controls fade and nothing overlaps.
-  - **Design:** drafted in SPEC.md, [Theater mode](SPEC.md#theater-mode--planned), with the choices recorded in DECISIONS.md (2026-12-02). Still to check while building: entering and leaving fullscreen while theater mode is on, and picture-in-picture.
+  - **Status (2026-12-02):** built (PR #51 settings and options card; PR 2 the feature), described in SPEC.md, [Theater mode](SPEC.md#theater-mode), with the choices in DECISIONS.md. Layer 1 below is done, and a one-off live probe of the built extension measured both players (in SPEC). Still to do before 1.3.0: layers 2–4 (the fixture tests, a committed live spec, and the hand checks, including fullscreen and picture-in-picture while theater mode is on) and the privacy and store texts.
 
   *Test plan.* Tests are written before the code, layer by layer, using the layers in [TESTING.md](TESTING.md#test-layers):
   1. **Unit tests (Vitest), first.**

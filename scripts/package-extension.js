@@ -23,6 +23,8 @@ export const RUNTIME_FILES = Object.freeze([
   "src/subtitles-core.js",
   "src/subtitles.css",
   "src/subtitles.js",
+  "src/theater.css",
+  "src/theater.js",
 ]);
 
 const CRC_TABLE = Array.from({ length: 256 }, (_, index) => {

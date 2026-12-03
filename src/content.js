@@ -28,15 +28,23 @@
   // YouTube embed frames. The manifest cannot restrict a content script by
   // the page that embeds a frame, so a YouTube frame checks its immediate
   // parent and runs nothing unless that parent is Dreaming.
+  function youtubeFrameWindows() {
+    return [...document.querySelectorAll(YOUTUBE_FRAME_SELECTOR)]
+      .map((frame) => frame.contentWindow)
+      .filter(Boolean);
+  }
+
   function selectFeatures(place) {
     if (place.hostname === DREAMING_HOSTNAME) {
       return [
         globalThis.DreamingDifficultyFeature.createDifficultyFeature(place.pathname),
         globalThis.DreamingSubtitlesFeature.createSubtitlesFeature({
-          forwardTargets: () => [...document.querySelectorAll(YOUTUBE_FRAME_SELECTOR)]
-            .map((frame) => frame.contentWindow)
-            .filter(Boolean),
+          forwardTargets: youtubeFrameWindows,
           forwardOrigin: YOUTUBE_ORIGIN,
+        }),
+        globalThis.DreamingTheaterFeature.createTheaterFeature({
+          frameWindows: youtubeFrameWindows,
+          acceptOrigin: YOUTUBE_ORIGIN,
         }),
       ];
     }
@@ -51,6 +59,7 @@
           shownSelector: ".ytp-caption-window-container",
           acceptOrigin: DREAMING_ORIGIN,
         }),
+        globalThis.DreamingTheaterFeature.createTheaterRelay({ parentOrigin: DREAMING_ORIGIN }),
       ];
     }
 
