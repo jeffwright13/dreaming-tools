@@ -1,12 +1,12 @@
 # Installing and Testing a Release
 
-Most people should install Dreaming Tools from the [Chrome Web Store](https://chromewebstore.google.com/detail/dreaming-tools/pbjdmcekjgbjjiedeckkbppcchhfngdc), which keeps it up to date automatically. The listing is Unlisted for now, so it is reachable by that link but not through store search.
+Most people should install Dreaming Tools from the [Chrome Web Store](https://chromewebstore.google.com/detail/dreaming-tools/pbjdmcekjgbjjiedeckkbppcchhfngdc) or from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/dreaming-tools/). Each store keeps its install up to date automatically.
 
 The rest of this page covers installing an unpacked build from an official GitHub release of this repository, for testing a release before it reaches the store. Remove the store version first, or use a separate Chrome profile, so the two copies do not both run on Dreaming pages.
 
 ## Firefox
 
-From 1.2.0, Dreaming Tools also runs in desktop Firefox; the Firefox Add-ons listing will be linked here once it is published. To test a release build in Firefox before then, open `about:debugging`, select **This Firefox**, then **Load Temporary Add-on…**, and choose `manifest.json` in the extracted directory. Firefox removes a temporary add-on when it quits. The steps below are for Chrome.
+From 1.2.0, Dreaming Tools also runs in desktop Firefox; install it from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/dreaming-tools/). To test a release build in Firefox before it reaches the store, open `about:debugging`, select **This Firefox**, then **Load Temporary Add-on…**, and choose `manifest.json` in the extracted directory. Firefox removes a temporary add-on when it quits. The steps below are for Chrome.
 
 ## Before installing
 
@@ -58,6 +58,10 @@ To help test, record the extension version, browser version, operating system, D
 - Subtitles on a YouTube-served video (free accounts only; see [Which video player you'll see](#which-video-player-youll-see)), in both windowed and fullscreen: with YouTube's CC on, captions follow the chosen style in their normal position above the progress bar; the reveal key works both after clicking inside the YouTube player and with focus on the Dreaming page; with CC off, nothing changes
 - Subtitles in picture-in-picture: on a Dreaming-player video with subtitles on, switching tabs opens picture-in-picture, and its subtitles appear at normal size and readable (known limitation; the tool does not reach that window). YouTube-served videos do not open picture-in-picture on a tab switch
 - Difficulty badges and subtitles switched on together, separately, and both off on a watch page, for both a Dreaming-player video and a YouTube-served video
+- Theater mode, on a Dreaming-player video and a YouTube-served video: the theater key (`T` by default) grows the player and moves the playlist below it; pressing it again restores Dreaming's layout; on a YouTube-served video it also works after clicking inside the YouTube player; Also hide the sidebar widens the player further; it is remembered after a reload
+- Theater mode with subtitles and difficulty badges on: captions stay de-emphasized at the larger size and the reveal key works; the chips under the player look right in both layouts
+- Theater mode with fullscreen and picture-in-picture: both behave as without theater mode, and the theater layout is still there afterwards
+- Options page, Theater mode card: choosing the reveal key as the theater key (or the reverse) is refused with a message in red under that key's button
 - Enhanced everywhere and Fill missing difficulties only
 - Enhanced and Dreaming styles
 - Small, Medium, and Large sizes
