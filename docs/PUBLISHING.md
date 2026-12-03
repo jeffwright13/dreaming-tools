@@ -112,7 +112,7 @@ The same ZIP that goes to the Chrome Web Store is submitted to Firefox Add-ons (
 - [ ] Set the developer profile's display name to Jefe Labs, matching the Chrome publisher.
 - [x] Confirm the add-on ID in `manifest.json` (`dreaming-tools@jefelabs`). It is permanent once submitted.
 - [x] Submit the 1.2.0 ZIP as a listed add-on ("On this site"), answering that it contains no minified, concatenated, or machine-generated code, so no source upload is needed.
-- [x] Complete the listing: summary, description, category, MIT license, support and homepage URLs, privacy policy link, and screenshots. AMO approved 1.2.0 on 2026-11-20: https://addons.mozilla.org/firefox/addon/dreaming-tools/
+- [x] Complete the listing: summary, description, category, MIT license, support and homepage URLs, privacy policy link, and screenshots. AMO approved 1.2.0 on 2026-11-20, and 1.3.0 on 2026-12-03 within minutes of upload (automatic approval; a human review may follow): https://addons.mozilla.org/firefox/addon/dreaming-tools/
 - [ ] Address review feedback without weakening permissions, privacy, or security controls.
 - [ ] Install the published add-on in a clean Firefox profile.
 - [x] Link the listing from `README.md` and `docs/INSTALL.md`.

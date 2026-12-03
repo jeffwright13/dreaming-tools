@@ -126,6 +126,6 @@ Desktop Firefox and Chrome, not the Dreaming mobile app or mobile browsers. In p
 
 **Data collection** (from the package): `browser_specific_settings.gecko.data_collection_permissions` declares `none`.
 
-**Screenshots:** the same five 1280x800 images from `dist/store-assets/`, in order, each with its caption from the table above. The 1.2.0 listing went up with the three screenshots that existed then; the five come with 1.3.0, on both stores.
+**Screenshots:** the same five 1280x800 images from `dist/store-assets/`, in order, each with its caption from the table above. The 1.2.0 listing went up with the three screenshots that existed then; the five replaced them with 1.3.0, on both stores. Since 1.3.0 the subtitle shots also show the Theater mode card, switched on, below the previews.
 
 **Homepage, support, and privacy policy URLs:** the same as the Chrome listing.
