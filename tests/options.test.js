@@ -78,7 +78,9 @@ async function loadOptions(stored = {}, markup = optionsMarkup) {
     get: vi.fn().mockResolvedValue(stored),
     set: vi.fn().mockResolvedValue(undefined),
   };
-  vi.stubGlobal("chrome", { storage: { sync: storage } });
+  // Theater mode's on/off state is kept per device, in the local area.
+  const local = { set: vi.fn().mockResolvedValue(undefined) };
+  vi.stubGlobal("chrome", { storage: { sync: storage, local } });
   // Scripts in the real page's markup are inert under innerHTML; options.js
   // is imported explicitly below.
   document.body.innerHTML = markup;
@@ -226,6 +228,37 @@ describe("options page", () => {
     expect(document.querySelector('[name="difficultyEnabled"]')?.checked).toBe(false);
     expect(document.querySelector('[name="size"]')?.value).toBe("small");
     expect(document.querySelector('[name="position"]')?.value).toBe("upper-right");
+  });
+
+  // Theater mode is remembered across visits; restoring defaults switches it
+  // off as well, so the page looks as it does on a fresh install.
+  it("switches remembered theater mode off when restoring defaults", async () => {
+    await loadOptions({ theaterEnabled: true });
+    document.querySelector("#reset-options").click();
+
+    await vi.waitFor(() => expect(document.querySelector("#status")?.textContent).toBe("Defaults restored."));
+    expect(chrome.storage.local.set).toHaveBeenCalledExactlyOnceWith({ theaterOn: false });
+  });
+
+  it("reports it when remembered theater mode cannot be switched off", async () => {
+    await loadOptions({ theaterEnabled: true });
+    chrome.storage.local.set.mockRejectedValueOnce(new Error("local unavailable"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    document.querySelector("#reset-options").click();
+
+    await vi.waitFor(() => expect(document.querySelector("#status")?.textContent)
+      .toBe("Defaults restored, but theater mode couldn't be switched off: local unavailable"));
+    expect(console.error).toHaveBeenCalledWith("Dreaming Tools couldn't switch theater mode off.", expect.any(Error));
+  });
+
+  it("does not change only the theater state when restoring the settings fails", async () => {
+    const storage = await loadOptions({ theaterEnabled: true });
+    storage.set.mockRejectedValueOnce(new Error("sync unavailable"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    document.querySelector("#reset-options").click();
+
+    await vi.waitFor(() => expect(document.querySelector("#status")?.textContent).toContain("couldn't be saved"));
+    expect(chrome.storage.local.set).not.toHaveBeenCalled();
   });
 
   it("keeps the current form and reports it when restoring defaults fails", async () => {
