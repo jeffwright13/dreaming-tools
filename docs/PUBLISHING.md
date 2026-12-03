@@ -144,6 +144,7 @@ For every release:
 9. Create a GitHub Release with changes, known limitations, test results, and the exact ZIP.
 10. Upload the same ZIP to the Chrome Web Store and to Firefox Add-ons. Only the name and version, and on Chrome the summary and icon, come from the package. Everything else on the listings is entered by hand in each dashboard, so compare it with `docs/STORE_LISTING.md` and update what changed:
     - the detailed description and the Chrome test instructions;
+    - Chrome's Privacy practices tab: the single purpose and the permission justifications, which change whenever a tool or a permission's use changes;
     - the AMO summary;
     - the screenshots and the promo tile: regenerate them with `npm run store:screenshots`, after updating the tile's tagline in `scripts/store-screenshots.js` if the release adds a tool.
 11. Verify the published update on a clean profile.
