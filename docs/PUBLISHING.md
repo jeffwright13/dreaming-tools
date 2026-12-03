@@ -43,7 +43,7 @@ Do not put Dreaming credentials, browser profiles, session cookies, or Chrome We
 - [x] Add icons, at least one compliant screenshot, a short description, a detailed description, and support information. The listing text and privacy-tab answers are drafted in `docs/STORE_LISTING.md`.
 - [x] Link to the repository `PRIVACY.md` using a stable public URL.
 - [x] Complete the privacy questionnaire consistently with `PRIVACY.md` and `SECURITY.md`.
-- [x] Justify the `storage` permission as synchronized user preferences.
+- [x] Justify the `storage` permission as synchronized user preferences, plus theater mode's per-device on/off state in `chrome.storage.local` (from 1.3.0).
 - [x] Justify the `scripting` permission as re-injecting the extension's own packaged content script into Dreaming tabs that were open during an install or update, so they keep responding to settings changes. It injects only files from the package, never remote or generated code.
 - [x] Justify host access to `https://app.dreaming.com/*` as page enhancement and public catalog retrieval.
 - [x] Justify the content script on `https://www.youtube.com/embed/*` as applying the subtitle style to captions in the YouTube player that Dreaming embeds for some videos. There it only styles the caption display, listens for the reveal key (pressed in the player or relayed from the Dreaming page), and passes a theater key press up to the Dreaming page (from 1.3.0); it makes no network requests and collects no data.

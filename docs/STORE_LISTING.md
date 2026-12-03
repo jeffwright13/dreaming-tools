@@ -35,7 +35,7 @@ DIFFICULTY BADGES
 - Choose to fill in only the missing ratings or to show them everywhere, and pick the badge style, size, and corner.
 
 PRIVACY
-The extension collects no data. It does not read your Dreaming login, cookies, subtitle text, or viewing history, and it sends nothing to the developer. Your settings are stored in Chrome and sync through your Google account if Chrome sync is on. The source code is public.
+The extension collects no data. It does not read your Dreaming login, cookies, subtitle text, or viewing history, and it sends nothing to the developer. Your settings are stored in Chrome and sync through your Google account if Chrome sync is on; whether theater mode is on stays on each device. The source code is public.
 
 LIMITATIONS
 Desktop Chrome, other Chromium browsers, and Firefox, not the Dreaming mobile app. In picture-in-picture, Dreaming's player shows normal subtitles; the extension does not reach that window.
@@ -118,7 +118,7 @@ Submitted from 1.2.0 with the same ZIP as the Chrome Web Store. Mozilla shows th
 
 ```text
 PRIVACY
-The extension collects no data. It does not read your Dreaming login, cookies, subtitle text, or viewing history, and it sends nothing to the developer. Your settings are stored in the browser and sync through your Mozilla account if Firefox Sync is on. The source code is public.
+The extension collects no data. It does not read your Dreaming login, cookies, subtitle text, or viewing history, and it sends nothing to the developer. Your settings are stored in the browser and sync through your Mozilla account if Firefox Sync is on; whether theater mode is on stays on each device. The source code is public.
 
 LIMITATIONS
 Desktop Firefox and Chrome, not the Dreaming mobile app or mobile browsers. In picture-in-picture, Dreaming's player shows normal subtitles; the extension does not reach that window.
