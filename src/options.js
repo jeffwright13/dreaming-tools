@@ -125,11 +125,9 @@
       const refusal = keyRefusals[key];
       error.hidden = refusal === null;
       error.textContent = refusal ?? "";
-      if (refusal !== null || clash) {
-        button.setAttribute("aria-invalid", "true");
-      } else {
-        button.removeAttribute("aria-invalid");
-      }
+      // A class, not aria-invalid: ARIA does not support aria-invalid on
+      // buttons. The message itself is tied to the button and announced.
+      button.classList.toggle("key-button--invalid", refusal !== null || clash);
     }
   }
 
@@ -246,6 +244,15 @@
     return null;
   }
 
+  // A refusal answers the last key press, so once the user does something
+  // else it no longer applies, and a key choice in progress ends.
+  function resetKeyPickers() {
+    document.removeEventListener("keydown", onCaptureKey, true);
+    capturingKey = null;
+    keyRefusals.revealKey = null;
+    keyRefusals.theaterKey = null;
+  }
+
   function onCaptureKey(event) {
     event.preventDefault();
     event.stopPropagation();
@@ -264,6 +271,8 @@
     }
 
     form.elements.namedItem(key).value = event.code;
+    // A refusal of the other picker may name the key this one just gave up.
+    keyRefusals[KEY_PICKERS[key].other] = null;
     renderPreview();
     // Setting a hidden input fires no change event, so save here.
     saveForm();
@@ -296,6 +305,7 @@
 
   form.addEventListener("change", () => {
     status.textContent = "";
+    resetKeyPickers();
     renderPreview();
     saveForm();
   });
@@ -303,6 +313,8 @@
   // Show the defaults only once they are stored, so the form never displays
   // settings that were not saved.
   resetButton.addEventListener("click", async () => {
+    resetKeyPickers();
+    renderPreview();
     if (await writeSettings(DEFAULT_SETTINGS, "Defaults restored.")) {
       populateForm(DEFAULT_SETTINGS);
     }

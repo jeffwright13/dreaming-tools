@@ -484,7 +484,7 @@ describe("theater options", () => {
   const clashError = () => document.querySelector("#key-clash-error");
   const theaterKeyError = () => document.querySelector("#theater-key-error");
   const revealKeyError = () => document.querySelector("#reveal-key-error");
-  const invalid = (button) => button.getAttribute("aria-invalid") === "true";
+  const invalid = (button) => button.classList.contains("key-button--invalid");
 
   function pressKey(code) {
     const event = new KeyboardEvent("keydown", { code, bubbles: true, cancelable: true });
@@ -643,15 +643,15 @@ describe("theater options", () => {
 
     expect(clashError().hidden).toBe(false);
     expect(clashError().textContent).toBe("The theater key and the reveal key are both T. Choose a different theater key.");
-    expect(theaterKeyButton().getAttribute("aria-invalid")).toBe("true");
-    expect(revealKeyButton().getAttribute("aria-invalid")).toBe("true");
+    expect(invalid(theaterKeyButton())).toBe(true);
+    expect(invalid(revealKeyButton())).toBe(true);
   });
 
   it("shows the clash as soon as theater mode is switched on, and not before", async () => {
     await loadOptions({ revealKey: "KeyT" });
 
     expect(clashError().hidden).toBe(true);
-    expect(theaterKeyButton().hasAttribute("aria-invalid")).toBe(false);
+    expect(invalid(theaterKeyButton())).toBe(false);
 
     change('[name="theaterEnabled"]', (control) => { control.checked = true; });
     expect(clashError().hidden).toBe(false);
@@ -673,8 +673,8 @@ describe("theater options", () => {
 
     expect(clashError().hidden).toBe(true);
     expect(clashError().textContent).toBe("");
-    expect(theaterKeyButton().hasAttribute("aria-invalid")).toBe(false);
-    expect(revealKeyButton().hasAttribute("aria-invalid")).toBe(false);
+    expect(invalid(theaterKeyButton())).toBe(false);
+    expect(invalid(revealKeyButton())).toBe(false);
     expect(await lastSaved(storage)).toMatchObject({ revealKey: "KeyT", theaterKey: "KeyY" });
   });
 
@@ -685,6 +685,49 @@ describe("theater options", () => {
     pressKey("KeyJ");
 
     expect(clashError().hidden).toBe(true);
+  });
+
+  it("clears a refusal naming the other key once that key changes", async () => {
+    await loadOptions({ theaterEnabled: true, subtitlesEnabled: true });
+
+    theaterKeyButton().click();
+    pressKey("KeyS");
+    revealKeyButton().click();
+    pressKey("KeyD");
+
+    expect(theaterKeyError().hidden).toBe(true);
+    expect(invalid(theaterKeyButton())).toBe(false);
+  });
+
+  it("clears refusals and ends a key choice on Restore defaults", async () => {
+    const storage = await loadOptions({ theaterEnabled: true, subtitlesEnabled: true, theaterKey: "KeyY" });
+
+    revealKeyButton().click();
+    pressKey("KeyY");
+    theaterKeyButton().click();
+    document.querySelector("#reset-options").click();
+    await vi.waitFor(() => expect(theaterKeyButton().textContent).toBe("T"));
+
+    expect(revealKeyError().hidden).toBe(true);
+    expect(invalid(revealKeyButton())).toBe(false);
+    expect(theaterKeyButton().classList.contains("key-button--capturing")).toBe(false);
+    expect(pressKey("KeyJ").defaultPrevented).toBe(false);
+    expect(storage.set.mock.lastCall[0]).toMatchObject({ theaterKey: "KeyT" });
+  });
+
+  it("ends a key choice and clears refusals when another setting changes", async () => {
+    const storage = await loadOptions({ theaterEnabled: true, subtitlesEnabled: true });
+
+    revealKeyButton().click();
+    pressKey("KeyT");
+    theaterKeyButton().click();
+    change('[name="theaterEnabled"]', (control) => { control.checked = false; });
+
+    expect(revealKeyError().hidden).toBe(true);
+    expect(theaterKeyButton().textContent).toBe("T");
+    expect(theaterKeyButton().classList.contains("key-button--capturing")).toBe(false);
+    expect(pressKey("KeyY").defaultPrevented).toBe(false);
+    expect((await lastSaved(storage)).theaterKey).toBe("KeyT");
   });
 });
 

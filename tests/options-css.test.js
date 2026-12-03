@@ -46,7 +46,7 @@ describe("options page stylesheet", () => {
   // and the message in the error color, which has a dark-mode value too.
   it("marks refused or clashing keys and their messages in the error color", () => {
     expect(tokensIn(lightBlock).has("--error")).toBe(true);
-    expect(css).toMatch(/\.key-button\[aria-invalid="true"\][^{]*\{[^}]*outline:[^}]*var\(--error\)/);
+    expect(css).toMatch(/\.key-button--invalid[^{]*\{[^}]*outline:[^}]*var\(--error\)/);
     expect(css).toMatch(/\.field-error\s*\{[^}]*color:\s*var\(--error\)/);
   });
 
@@ -60,7 +60,7 @@ describe("options page stylesheet", () => {
   // The browser's own focus ring (blue in Chrome) appears after a key press on
   // a focused button; on a refused key it must be red too.
   it("keeps the focus ring red on a refused or clashing key", () => {
-    expect(css).toMatch(/\.key-button\[aria-invalid="true"\]:focus-visible[^{]*\{[^}]*outline:[^}]*var\(--error\)/);
+    expect(css).toMatch(/\.key-button--invalid:focus-visible[^{]*\{[^}]*outline:[^}]*var\(--error\)/);
   });
 
   // Dreaming's duration pill sits in the thumbnail's lower-right corner.

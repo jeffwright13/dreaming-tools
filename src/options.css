@@ -244,8 +244,8 @@ button {
    the key button turns red, and the message under it is in the error color.
    The focus-visible rule keeps the browser's own focus ring (blue in Chrome,
    shown after a key press on a focused button) from replacing the red. */
-.key-button[aria-invalid="true"],
-.key-button[aria-invalid="true"]:focus-visible {
+.key-button.key-button--invalid,
+.key-button.key-button--invalid:focus-visible {
   border-color: var(--error);
   color: var(--error);
   outline: 2px solid var(--error);
