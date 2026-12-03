@@ -27,6 +27,8 @@ const SHOWCASE_SETTINGS = {
   style: "enhanced",
   size: "large",
   position: "upper-right",
+  // The Theater mode card sits below the subtitle previews in shots 1-4.
+  theaterEnabled: true,
 };
 
 // One light screenshot per subtitle style, then one revealed, so the store

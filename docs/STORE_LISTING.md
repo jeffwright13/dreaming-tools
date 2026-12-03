@@ -49,7 +49,7 @@ Dreaming Tools is an independent, unofficial project. It is not affiliated with,
 
 | File | Caption |
 |---|---|
-| `1-subtitles-hidden.png` | Subtitles hidden: the Dreaming and YouTube player previews show no subtitle until you press the reveal key |
+| `1-subtitles-hidden.png` | Subtitles hidden: the Dreaming and YouTube player previews show no subtitle until you press the reveal key. Below them, Theater mode is switched on |
 | `2-subtitles-blurred.png` | Subtitles blurred: a line is there but unreadable, in both player previews |
 | `3-subtitles-small-and-faint.png` | Subtitles small and faint: readable only with deliberate effort |
 | `4-subtitles-revealed.png` | Subtitles revealed while the reveal key is held |
