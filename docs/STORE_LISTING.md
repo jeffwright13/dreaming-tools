@@ -97,7 +97,7 @@ Badges need no login; the other tools need a free Dreaming account (app.dreaming
 ## Distribution
 
 - **Package:** the published release ZIP, unchanged, with its SHA-256 matching the GitHub release.
-- **Visibility:** Unlisted from 1.0.0 through 1.2.0, then switched to Public, submitted 2026-11-22.
+- **Visibility:** Unlisted from 1.0.0 through 1.2.0, then switched to Public, submitted 2026-11-22 and showing "Published - public" by 2026-12-03.
 - **Regions:** all.
 
 ## Firefox Add-ons (AMO)
@@ -126,6 +126,6 @@ Desktop Firefox and Chrome, not the Dreaming mobile app or mobile browsers. In p
 
 **Data collection** (from the package): `browser_specific_settings.gecko.data_collection_permissions` declares `none`.
 
-**Screenshots:** the same five 1280x800 images from `dist/store-assets/`, in order, each with its caption from the table above. The 1.2.0 listing went up with the three screenshots that existed then; the five come with the next release, on both stores.
+**Screenshots:** the same five 1280x800 images from `dist/store-assets/`, in order, each with its caption from the table above. The 1.2.0 listing went up with the three screenshots that existed then; the five come with 1.3.0, on both stores.
 
 **Homepage, support, and privacy policy URLs:** the same as the Chrome listing.

@@ -232,3 +232,6 @@ The feature reads and listens to `chrome.storage.local` itself, rather than thro
 
 The spec left open whether the stylesheet needs `!important`. A read-only probe of Dreaming's style sheets answered it before any CSS was written. Every rule overridden is a single class, and `--sidebar-width` is set in a style sheet, not inline. So none is needed, and a test forbids it: `!important` would also beat any future Dreaming fix we might want to respect. The ratio became a custom property on `:root`, so the playlist below the video takes the same width.
 
+## 2026-12-03: Release 1.3.0 without a theater-mode store screenshot
+
+Theater mode is the release's new feature, but the store listings keep the same five screenshots. The Chrome Web Store allows five, so a theater image would have replaced a subtitle or badge shot there; Firefox Add-ons has room for more. The screenshots also show only the extension's own pages and drawn preview art, never Dreaming's site, so a before-and-after would have been a drawn page layout, not a real watch page. The maintainer decided against it: people already know what theater mode does from YouTube, and the description says it. The draft store-links PR (#46) waited for the Chrome listing to show "Published - public", which it did by 2026-12-03, so it ships with the release rather than as its own PR.
