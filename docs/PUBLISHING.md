@@ -166,4 +166,4 @@ This should be occasional maintenance, but a Dreaming frontend redesign may requ
 
 Microsoft Edge is an initial compatibility target because it uses Chromium and can install Chrome Web Store extensions. A separate Edge Add-ons listing is optional and should be considered only after Chrome publication is stable.
 
-Firefox is not currently supported. Treat Firefox as a separate feature requiring manifest/API review, automated testing, manual validation, packaging, and its own store/privacy submission. Do not claim Firefox compatibility before that work is complete.
+Firefox is supported from 1.2.0 and published on Firefox Add-ons with the same ZIP as the Chrome Web Store (see 6a). Its checks are manual, because the live Playwright suite cannot load an extension into Firefox (see `docs/TESTING.md`). Firefox-specific behavior, such as how its content scripts see page objects, is checked by hand before each release.
