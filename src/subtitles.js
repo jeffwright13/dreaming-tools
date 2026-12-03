@@ -13,11 +13,8 @@
   const MILLISECONDS_PER_SECOND = 1000;
 
   const { normalizeSettings } = globalThis.DreamingToolsSettings;
-  const {
-    isRevealKeyPress,
-    isTypingTarget,
-    nextRevealState,
-  } = globalThis.DreamingSubtitlesCore;
+  const { isKeyPress, isTypingTarget } = globalThis.DreamingToolsKeys;
+  const { nextRevealState } = globalThis.DreamingSubtitlesCore;
 
   // The feature never edits the player. It only sets classes on <html>, and
   // subtitles.css styles the subtitle container through them, so a container
@@ -92,7 +89,7 @@
     // Listeners run in the capture phase on window, before the player's own
     // handlers, so a handled reveal key can be kept from the player.
     function onKeyDown(event) {
-      if (!isRevealKeyPress(event, settings.revealKey) || isTypingTarget(event.target)) {
+      if (!isKeyPress(event, settings.revealKey) || isTypingTarget(event.target)) {
         return;
       }
 

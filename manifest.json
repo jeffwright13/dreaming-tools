@@ -24,6 +24,7 @@
       ],
       "js": [
         "src/settings.js",
+        "src/keys.js",
         "src/difficulty-core.js",
         "src/difficulty.js",
         "src/subtitles-core.js",
@@ -43,6 +44,7 @@
       "all_frames": true,
       "js": [
         "src/settings.js",
+        "src/keys.js",
         "src/subtitles-core.js",
         "src/subtitles.js",
         "src/content.js"

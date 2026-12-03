@@ -215,3 +215,12 @@ After Devin's review of the spec (PR #50), three more choices were made:
 - **YouTube frame.** The frame gets its own small theater relay, because the subtitles feature drops its key listener when subtitles are off. The page checks the message's `event.source` against its embed frames, which costs little.
 
 The design is in SPEC.md under Theater mode, marked planned until it is built. The live probes and hand checks behind it, and the test plan, are in TODO.md under Player basics.
+
+## 2026-12-02: Share key helpers in keys.js; theater card second
+
+Theater mode needs the reveal key's checks (is this the key, is the user typing, how to show the key's name). The maintainer preferred moving them to a shared `keys.js` over having theater mode reach into the subtitles helper file: a move breaks loudly if wrong. The one way it can break quietly is script load order. A wrong order throws on the real page but passes unit tests, because each test file imports scripts in its own order. So a new test checks the manifest's and options page's script order against the namespaces each script reads. `isRevealKeyPress` became `isKeyPress`, and `isRevealKeyCode` became `isAllowedKeyCode`.
+
+The Theater mode card sits between Subtitles and Difficulty badges, so the two player features are together and the feature-frozen badges come last. It has no preview in its first version, only a description. Both key pickers share one capture path, so the two-way clash refusal is one rule rather than two copies. The stored-clash error uses a new `--error` color token, and both key buttons are drawn in it, so the clash shows from either card.
+
+A hand check in Chrome the same day found that a refused key was reported only in the status line. That line sits at the bottom of the page, out of view, and is in the same green as "Saved.", so the refusal looked like nothing happened. The unit tests checked the text, not whether it could be seen. Refusals now appear under the picker's own button. At the maintainer's request, the button shows its state by color: blue while waiting for a key, red when refused, and green once accepted. It replaces Chrome's blue focus ring, which otherwise stayed after a valid key. Refusals are not logged to the console: that is for faults such as a failed save, and users do not read it.
+

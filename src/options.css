@@ -15,6 +15,7 @@
   --on-accent: #ffffff;
   --info: #2f6f9f;
   --on-info: #ffffff;
+  --error: #b3261e;
   --preview-frame: #26312c;
 
   color: var(--text);
@@ -35,6 +36,7 @@
     --on-accent: #ffffff;
     --info: #7db4df;
     --on-info: #121614;
+    --error: #f2948b;
     --preview-frame: #0d1110;
   }
 }
@@ -228,6 +230,42 @@ button {
 .key-button {
   font-family: ui-monospace, Menlo, monospace;
   min-width: 11.25rem;
+}
+
+/* Key buttons draw their own outline in three states, rather than the
+   browser's focus ring (blue in Chrome): green once a key is accepted,
+   red when it is refused or clashes, and blue while waiting for a key. */
+.key-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* A refused key, or a reveal/theater key clash, must be obvious at a glance:
+   the key button turns red, and the message under it is in the error color.
+   The focus-visible rule keeps the browser's own focus ring (blue in Chrome,
+   shown after a key press on a focused button) from replacing the red. */
+.key-button.key-button--invalid,
+.key-button.key-button--invalid:focus-visible {
+  border-color: var(--error);
+  color: var(--error);
+  outline: 2px solid var(--error);
+  outline-offset: 2px;
+}
+
+/* After the red rule, so a button waiting for a new key is blue even while
+   the stored keys clash. */
+.key-button.key-button--capturing,
+.key-button.key-button--capturing:focus-visible {
+  border-color: var(--info);
+  color: var(--info);
+  outline: 2px solid var(--info);
+  outline-offset: 2px;
+}
+
+.field-error {
+  color: var(--error);
+  font-weight: 600;
+  margin: 0.5rem 0 0;
 }
 
 .control-help {
