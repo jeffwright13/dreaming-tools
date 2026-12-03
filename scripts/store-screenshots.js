@@ -117,7 +117,7 @@ async function capturePromoTile() {
       p { margin: 0; font-size: 17px; line-height: 1.35; color: #c9f3df; }
     </style>
     <img src="data:image/png;base64,${icon}" alt="">
-    <div><h1>${name}</h1><p>Subtitle practice, theater mode, and difficulty ratings for Dreaming</p></div>`);
+    <div><h1>${name}</h1><p>Subtitle reveal by keypress, theater mode, and difficulty ratings for Dreaming</p></div>`);
   await page.screenshot({ path: path.join(OUTPUT_DIRECTORY, "promo-tile-440x280.png") });
   await browser.close();
 }
