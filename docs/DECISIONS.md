@@ -224,3 +224,11 @@ The Theater mode card sits between Subtitles and Difficulty badges, so the two p
 
 A hand check in Chrome the same day found that a refused key was reported only in the status line. That line sits at the bottom of the page, out of view, and is in the same green as "Saved.", so the refusal looked like nothing happened. The unit tests checked the text, not whether it could be seen. Refusals now appear under the picker's own button. At the maintainer's request, the button shows its state by color: blue while waiting for a key, red when refused, and green once accepted. It replaces Chrome's blue focus ring, which otherwise stayed after a valid key. Refusals are not logged to the console: that is for faults such as a failed save, and users do not read it.
 
+## 2026-12-02: Build theater mode in one file, with no !important
+
+The build plan had a separate `theater-core.js` for pure logic. The page feature and the YouTube frame relay share only their message format and the key checks, which live in `keys.js` and `settings.js`. So both are in one `theater.js`, and the tests drive them in jsdom with a stubbed `chrome.storage`.
+
+The feature reads and listens to `chrome.storage.local` itself, rather than through `content.js`, which handles only synchronized settings. When the feature stops, its storage listener goes with it, so the replaced-copy path needs nothing new. A stored key clash stops the feature. Otherwise a state remembered before the clash would keep the page in theater mode with no key to leave it.
+
+The spec left open whether the stylesheet needs `!important`. A read-only probe of Dreaming's style sheets answered it before any CSS was written. Every rule overridden is a single class, and `--sidebar-width` is set in a style sheet, not inline. So none is needed, and a test forbids it: `!important` would also beat any future Dreaming fix we might want to respect. The ratio became a custom property on `:root`, so the playlist below the video takes the same width.
+

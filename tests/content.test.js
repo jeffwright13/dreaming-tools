@@ -7,6 +7,7 @@ import "../src/difficulty.js";
 import "../src/keys.js";
 import "../src/subtitles-core.js";
 import "../src/subtitles.js";
+import "../src/theater.js";
 import "../src/content.js";
 
 const { DEFAULT_SETTINGS, SETTING_KEYS } = globalThis.DreamingToolsSettings;
@@ -212,12 +213,15 @@ describe("selectFeatures", () => {
   const names = (features) => features.map((feature) => feature.name);
 
   it("runs every feature on Dreaming pages", () => {
-    expect(names(selectFeatures(place("https://app.dreaming.com/spanish/watch")))).toEqual(["difficulty", "subtitles"]);
+    expect(names(selectFeatures(place("https://app.dreaming.com/spanish/watch"))))
+      .toEqual(["difficulty", "subtitles", "theater"]);
   });
 
-  it("runs only subtitles inside a YouTube embed on a Dreaming page", () => {
+  // The theater relay is separate from subtitles, so the theater key works
+  // inside the embed even with subtitles off.
+  it("runs subtitles and the theater key relay inside a YouTube embed on a Dreaming page", () => {
     const youtube = place("https://www.youtube.com/embed/abc", ["https://app.dreaming.com"]);
-    expect(names(selectFeatures(youtube))).toEqual(["subtitles"]);
+    expect(names(selectFeatures(youtube))).toEqual(["subtitles", "theater-relay"]);
   });
 
   it.each([

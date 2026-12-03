@@ -29,11 +29,13 @@
         "src/difficulty.js",
         "src/subtitles-core.js",
         "src/subtitles.js",
+        "src/theater.js",
         "src/content.js"
       ],
       "css": [
         "src/difficulty.css",
-        "src/subtitles.css"
+        "src/subtitles.css",
+        "src/theater.css"
       ],
       "run_at": "document_idle"
     },
@@ -47,6 +49,7 @@
         "src/keys.js",
         "src/subtitles-core.js",
         "src/subtitles.js",
+        "src/theater.js",
         "src/content.js"
       ],
       "css": [

@@ -2,6 +2,7 @@
   const {
     DEFAULT_SETTINGS,
     SETTING_KEYS,
+    THEATER_STATE_KEY,
     isAllowedKeyCode,
     keysClash,
     normalizeSettings,
@@ -228,6 +229,18 @@
     }
   }
 
+  // Theater mode's on/off state is remembered per device, outside the
+  // synchronized settings. Restoring defaults switches it off too, so the
+  // page looks as it does on a fresh install.
+  async function switchTheaterOff() {
+    try {
+      await chrome.storage.local.set({ [THEATER_STATE_KEY]: false });
+    } catch (error) {
+      console.error("Dreaming Tools couldn't switch theater mode off.", error);
+      status.textContent = `Defaults restored, but theater mode couldn't be switched off: ${error.message}`;
+    }
+  }
+
   function saveForm() {
     return writeSettings(readForm(), "Saved.");
   }
@@ -317,6 +330,7 @@
     renderPreview();
     if (await writeSettings(DEFAULT_SETTINGS, "Defaults restored.")) {
       populateForm(DEFAULT_SETTINGS);
+      await switchTheaterOff();
     }
   });
 

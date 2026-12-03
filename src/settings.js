@@ -74,6 +74,11 @@
     );
   }
 
+  // Whether theater mode is currently on. Not a synchronized setting: it is
+  // kept per device in chrome.storage.local, because the right choice depends
+  // on the screen.
+  const THEATER_STATE_KEY = "theaterOn";
+
   // T was a valid reveal key before theater mode existed, so a user can have
   // a clash they never chose. Normalizing leaves both keys as stored: the
   // reveal key keeps working, the theater key does nothing, and the options
@@ -85,6 +90,7 @@
   globalThis.DreamingToolsSettings = {
     DEFAULT_SETTINGS,
     SETTING_KEYS,
+    THEATER_STATE_KEY,
     isAllowedKeyCode,
     keysClash,
     normalizeSettings,

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import "../src/settings.js";
 
 const {
-  DEFAULT_SETTINGS, SETTING_KEYS, isAllowedKeyCode, keysClash, normalizeSettings,
+  DEFAULT_SETTINGS, SETTING_KEYS, THEATER_STATE_KEY, isAllowedKeyCode, keysClash, normalizeSettings,
 } = globalThis.DreamingToolsSettings;
 
 describe("settings", () => {
@@ -124,6 +124,15 @@ describe("legacy Original Dreaming behavior", () => {
       ...DEFAULT_SETTINGS,
       difficultyEnabled: true,
     });
+  });
+});
+
+// The on/off state is per device (chrome.storage.local), not a synchronized
+// setting, so it is not among the settings keys.
+describe("theater mode state", () => {
+  it("is stored under its own key, outside the synchronized settings", () => {
+    expect(THEATER_STATE_KEY).toBe("theaterOn");
+    expect(SETTING_KEYS).not.toContain(THEATER_STATE_KEY);
   });
 });
 
