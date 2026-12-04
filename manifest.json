@@ -19,8 +19,7 @@
   "content_scripts": [
     {
       "matches": [
-        "https://app.dreaming.com/spanish/*",
-        "https://app.dreaming.com/french/*"
+        "https://app.dreaming.com/*"
       ],
       "js": [
         "src/settings.js",

@@ -37,7 +37,7 @@
   function selectFeatures(place) {
     if (place.hostname === DREAMING_HOSTNAME) {
       return [
-        globalThis.DreamingDifficultyFeature.createDifficultyFeature(place.pathname),
+        globalThis.DreamingDifficultyFeature.createDifficultyFeature(),
         globalThis.DreamingSubtitlesFeature.createSubtitlesFeature({
           forwardTargets: youtubeFrameWindows,
           forwardOrigin: YOUTUBE_ORIGIN,

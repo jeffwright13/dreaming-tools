@@ -167,8 +167,10 @@ describe("release packaging", () => {
     expect(manifest.permissions).toEqual(["storage", "scripting"]);
     expect(manifest.host_permissions).toEqual(["https://app.dreaming.com/*"]);
     expect(manifest.content_scripts.flatMap((script) => script.matches)).toEqual([
-      "https://app.dreaming.com/spanish/*",
-      "https://app.dreaming.com/french/*",
+      // The whole site, not only /spanish/ and /french/: Dreaming changes
+      // pages without loading new ones, and the browser injects content
+      // scripts only on a page load (#56).
+      "https://app.dreaming.com/*",
       "https://www.youtube.com/embed/*",
     ]);
   });

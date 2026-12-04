@@ -160,6 +160,7 @@ Likely maintenance triggers are Dreaming DOM changes, catalog schema or URL chan
 Maintenance practices:
 
 - Triage confirmed user reports with browser, platform, route, and settings details.
+- Track a bug in a released version that users could hit as a GitHub issue, so they can find it and see which release fixes it; the fixing PR says `Fixes #N`. Bugs caught before a release, test problems, and ideas stay in `docs/TODO.md` or go straight into a PR.
 - Keep stable selectors and avoid generated CSS-module names.
 - Add a regression test before fixing a compatibility bug.
 - Review dependencies periodically; runtime packages should remain unnecessary.

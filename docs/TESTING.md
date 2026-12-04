@@ -201,6 +201,7 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - the login-gated watch page's sidebar
   - Fill missing only (Dreaming's badges kept, no duplicates)
   - badges switched off
+- **`navigation.spec.js` (1):** a tab that starts at the site root shows the language picker; after choosing French, the Browse page gets badges, and after clicking a video the theater key works, with no page load in between (#56). Fails on 1.3.0.
 - **`tab-refresh.spec.js` (1), in Edge:**
   1. Reload the extension with a Browse tab open.
   2. Change settings through the new service worker.
