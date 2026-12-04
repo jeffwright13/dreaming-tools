@@ -49,7 +49,7 @@ Dreaming Tools is an independent, unofficial project. It is not affiliated with,
 
 | File | Caption |
 |---|---|
-| `1-subtitles-hidden.png` | Subtitles hidden: the Dreaming and YouTube player previews show no subtitle until you press the reveal key |
+| `1-subtitles-hidden.png` | Subtitles hidden: the Dreaming and YouTube player previews show no subtitle until you press the reveal key. Below them, Theater mode is switched on |
 | `2-subtitles-blurred.png` | Subtitles blurred: a line is there but unreadable, in both player previews |
 | `3-subtitles-small-and-faint.png` | Subtitles small and faint: readable only with deliberate effort |
 | `4-subtitles-revealed.png` | Subtitles revealed while the reveal key is held |
@@ -126,6 +126,6 @@ Desktop Firefox and Chrome, not the Dreaming mobile app or mobile browsers. In p
 
 **Data collection** (from the package): `browser_specific_settings.gecko.data_collection_permissions` declares `none`.
 
-**Screenshots:** the same five 1280x800 images from `dist/store-assets/`, in order, each with its caption from the table above. The 1.2.0 listing went up with the three screenshots that existed then; the five come with 1.3.0, on both stores.
+**Screenshots:** the same five 1280x800 images from `dist/store-assets/`, in order, each with its caption from the table above. The 1.2.0 listing went up with the three screenshots that existed then; the five replaced them with 1.3.0, on both stores. Since 1.3.0 the subtitle shots also show the Theater mode card, switched on, below the previews.
 
 **Homepage, support, and privacy policy URLs:** the same as the Chrome listing.

@@ -100,8 +100,8 @@ The package process must fail if required files are missing, versions disagree, 
 - [x] Upload the ZIP and complete all listing fields.
 - [x] Save the submitted ZIP and listing text with the release records.
 - [ ] Address review feedback without weakening permissions, privacy, or security controls.
-- [x] Publish initially to a limited audience if the store supports the desired rollout. Published Unlisted: 1.0.0 approved 2026-11-13, 1.1.0 published 2026-11-15, 1.2.0 published 2026-11-17. Switched to Public with 1.2.0, submitted 2026-11-22; the developer dashboard showed "Published - public" by 2026-12-03. Store listing: https://chromewebstore.google.com/detail/dreaming-tools/pbjdmcekjgbjjiedeckkbppcchhfngdc
-- [ ] Verify installation from the store on a clean Chrome profile.
+- [x] Publish initially to a limited audience if the store supports the desired rollout. Published Unlisted: 1.0.0 approved 2026-11-13, 1.1.0 published 2026-11-15, 1.2.0 published 2026-11-17. Switched to Public with 1.2.0, submitted 2026-11-22; the developer dashboard showed "Published - public" by 2026-12-03. 1.3.0 submitted for review 2026-12-03 and approved 2026-12-04. Store listing: https://chromewebstore.google.com/detail/dreaming-tools/pbjdmcekjgbjjiedeckkbppcchhfngdc
+- [x] Verify installation from the store on a clean Chrome profile. Done with 1.3.0 on 2026-12-04, in a separate Chrome data folder (`--user-data-dir`): the options page opened by itself, a tool switched on worked on a Dreaming page, and the theater key worked.
 - [ ] Announce only after store installation and automatic updates are confirmed.
 
 ## 6a. Firefox Add-ons
@@ -112,9 +112,11 @@ The same ZIP that goes to the Chrome Web Store is submitted to Firefox Add-ons (
 - [ ] Set the developer profile's display name to Jefe Labs, matching the Chrome publisher.
 - [x] Confirm the add-on ID in `manifest.json` (`dreaming-tools@jefelabs`). It is permanent once submitted.
 - [x] Submit the 1.2.0 ZIP as a listed add-on ("On this site"), answering that it contains no minified, concatenated, or machine-generated code, so no source upload is needed.
-- [x] Complete the listing: summary, description, category, MIT license, support and homepage URLs, privacy policy link, and screenshots. AMO approved 1.2.0 on 2026-11-20: https://addons.mozilla.org/firefox/addon/dreaming-tools/
+- [x] Complete the listing: summary, description, category, MIT license, support and homepage URLs, privacy policy link, and screenshots. AMO approved 1.2.0 on 2026-11-20, and 1.3.0 on 2026-12-03 within minutes of upload (automatic approval; a human review may follow): https://addons.mozilla.org/firefox/addon/dreaming-tools/
 - [ ] Address review feedback without weakening permissions, privacy, or security controls.
-- [ ] Install the published add-on in a clean Firefox profile.
+- [x] Install the published add-on in a clean Firefox profile. Done with 1.3.0 on 2026-12-04: the store install had access to app.dreaming.com without asking (its extensions-menu row said "Can always read and change data on this site"), unlike a build loaded by hand, and the tools worked after a reload of the watch page.
+
+After an update, `about:addons` can show the previous release's description next to the new version number, even after a reinstall, while addons.mozilla.org shows the new text. The Details text is not in the package: Firefox downloads it from AMO into the profile's `addons.json` and refreshes that file about once a day. Clearing the browser cache does not touch it. Seen on 1.3.0 (2026-12-03): the profile's `addons.json` still recorded 1.2.0 and its description. To see the new text at once, quit Firefox, delete that profile's `addons.json` (not `extensions.json`, the list of installed add-ons), and restart; Firefox downloads it again. Users need do nothing; the daily refresh catches up.
 - [x] Link the listing from `README.md` and `docs/INSTALL.md`.
 
 ## 7. Release checklist
@@ -142,7 +144,11 @@ For every release:
 7. Build and inspect the store ZIP (`npm run package`, then `npm run package:verify`). Run the live suite and confirm that its test build in `dist/dev/` has the same SHA-256 as the release ZIP.
 8. Merge through `main`, create the version tag, and push tags.
 9. Create a GitHub Release with changes, known limitations, test results, and the exact ZIP.
-10. Upload the same ZIP to the Chrome Web Store and to Firefox Add-ons.
+10. Upload the same ZIP to the Chrome Web Store and to Firefox Add-ons. Only the name and version, and on Chrome the summary and icon, come from the package. Everything else on the listings is entered by hand in each dashboard, so compare it with `docs/STORE_LISTING.md` and update what changed:
+    - the detailed description and the Chrome test instructions;
+    - Chrome's Privacy practices tab: the single purpose and the permission justifications, which change whenever a tool or a permission's use changes;
+    - the AMO summary;
+    - the screenshots and the promo tile: regenerate them with `npm run store:screenshots`, after updating the tile's tagline in `scripts/store-screenshots.js` if the release adds a tool.
 11. Verify the published update on a clean profile.
 
 Prove the manual release process before automating publication. CI may build and validate artifacts, but store publishing should remain approval-gated.

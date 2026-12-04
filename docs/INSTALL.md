@@ -106,5 +106,6 @@ The extension works with both. In Dreaming's player, turn subtitles on with the 
 - The extension depends on Dreaming's current page structure and public catalog schema.
 - A YouTube-served video open while the extension is updated keeps the previous settings until the next video or a tab reload.
 - Firefox is supported from 1.2.0 and tested on macOS only. Mobile browsers and ChromeOS are not supported.
+- In Firefox's extensions menu (the puzzle-piece button), Dreaming Tools is listed in grey. It is not disabled: it has no toolbar button, so there is nothing to click in that row. On a Dreaming page the row says "Can always read and change data on this site". Use the **⋯** menu, or `about:addons`, to reach its options.
 - Microsoft Edge is a compatibility target but must be tested separately on Windows.
 - This project is independent and is not currently endorsed by Dreaming.
