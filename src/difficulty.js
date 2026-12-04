@@ -224,13 +224,29 @@
   }
 
   // One feature instance per page. update() is called with the full settings
-  // object at startup and after every settings change; it downloads the
-  // catalog lazily, so a disabled feature makes no network request.
-  function createDifficultyFeature(pathname) {
-    const languageCode = getLanguageCode(pathname);
+  // object at startup and after every settings change; it downloads a catalog
+  // lazily, so a disabled feature makes no network request.
+  //
+  // Dreaming changes pages without loading new ones, so the language comes
+  // from the current address each time the page is enhanced, never once at
+  // startup (#56): a tab can start on a page with no language, such as the
+  // language picker, or switch between Spanish and French. Each language's
+  // catalog is downloaded once.
+  function createDifficultyFeature() {
     let settings = DEFAULT_SETTINGS;
+    const catalogRequests = new Map();
+    // The language whose badges the page shows or is waiting for, and its
+    // catalog once downloaded.
+    let shownLanguage = null;
     let indexes = null;
-    let catalogRequest = null;
+    // A download that failed is retried on the next settings update or
+    // language change, not on every page change.
+    let failedLanguage = null;
+    // Languages whose catalog a refresh is already waiting for. Later
+    // refreshes leave it to that one, which applies the settings current
+    // when the catalog arrives: one restyle and one error, not one per page
+    // change during the download.
+    const awaitedLanguages = new Set();
     let observer = null;
     let updateScheduled = false;
 
@@ -242,12 +258,11 @@
       updateScheduled = true;
       requestAnimationFrame(() => {
         updateScheduled = false;
-        enhancePage(document, indexes, settings);
+        refresh();
       });
     }
 
     function start() {
-      enhancePage(document, indexes, settings);
       observer = new MutationObserver(scheduleUpdate);
       observer.observe(document.body, { childList: true, subtree: true });
     }
@@ -255,46 +270,78 @@
     function stop() {
       observer?.disconnect();
       observer = null;
+      shownLanguage = null;
+      indexes = null;
       restorePage(document);
     }
 
-    function getIndexes() {
-      catalogRequest ??= loadCatalog(languageCode).catch((error) => {
-        catalogRequest = null;
-        throw error;
-      });
-      return catalogRequest;
+    function getIndexes(languageCode) {
+      if (!catalogRequests.has(languageCode)) {
+        catalogRequests.set(languageCode, loadCatalog(languageCode).catch((error) => {
+          catalogRequests.delete(languageCode);
+          throw error;
+        }));
+      }
+      return catalogRequests.get(languageCode);
     }
 
-    async function update(nextSettings) {
-      settings = normalizeSettings(nextSettings);
+    // Brings the page in line with the current address and settings. A
+    // catalog that arrives after the feature was switched off, or after the
+    // page moved to another language, is not applied.
+    async function refresh({ restyle = false, retry = false } = {}) {
+      const languageCode = getLanguageCode(location.pathname);
+      if (languageCode !== shownLanguage) {
+        restorePage(document);
+        shownLanguage = languageCode;
+        indexes = null;
+        failedLanguage = null;
+      }
       if (!languageCode) {
         return;
       }
 
+      if (!indexes) {
+        if (awaitedLanguages.has(languageCode) || (failedLanguage === languageCode && !retry)) {
+          return;
+        }
+
+        let loaded;
+        awaitedLanguages.add(languageCode);
+        try {
+          loaded = await getIndexes(languageCode);
+        } catch (error) {
+          failedLanguage = languageCode;
+          console.error("Dreaming Tools could not load the video catalog.", error);
+          return;
+        } finally {
+          awaitedLanguages.delete(languageCode);
+        }
+
+        if (!observer || shownLanguage !== languageCode) {
+          return;
+        }
+        indexes = loaded;
+        failedLanguage = null;
+        restyle = true;
+      }
+
+      if (restyle) {
+        restorePage(document);
+      }
+      enhancePage(document, indexes, settings);
+    }
+
+    async function update(nextSettings) {
+      settings = normalizeSettings(nextSettings);
       if (!settings.difficultyEnabled) {
         stop();
         return;
       }
 
-      try {
-        indexes ??= await getIndexes();
-      } catch (error) {
-        console.error("Dreaming Tools could not load the video catalog.", error);
-        return;
-      }
-
-      // Settings may have changed while the catalog was downloading.
-      if (!settings.difficultyEnabled) {
-        return;
-      }
-
-      if (observer) {
-        restorePage(document);
-        enhancePage(document, indexes, settings);
-      } else {
+      if (!observer) {
         start();
       }
+      await refresh({ restyle: true, retry: true });
     }
 
     return { name: "difficulty", update };

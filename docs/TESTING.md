@@ -69,6 +69,7 @@ Test these views where available:
 - Series modal cover and episode cards
 - Watch page video and series chips with Dreaming's player and YouTube, including sidebar navigation between videos
 - Spanish and French routes
+- A new tab started at `app.dreaming.com` (the language picker, if shown): after choosing a language and opening a video, badges, subtitle de-emphasis, and the theater key work without a reload; switching language inside Dreaming switches the badges' ratings (#56). Automated in `navigation.spec.js` except the language switch
 - First install (remove the extension, then load it again) opens the options page once; reloading or updating the extension does not
 - With a Dreaming tab open and subtitles on, reload the extension in `chrome://extensions`: without reloading the tab, a settings change still applies, and the reveal key reveals once (not twice, which would show two copies running)
 - Options page, subtitles on: holding the reveal key reveals both previews in Hold mode; in Toggle mode each press (or a click on a preview) toggles and auto-hide applies; after choosing a new key only the new key works, and pressing the current key while choosing records it without revealing
@@ -172,6 +173,11 @@ Each run loads the extension from a new temporary folder, so Chrome treats it as
 
 Run on 2026-12-02 (theater mode, before 1.3.0): of 57 tests, Chromium 46 passed, 1 failed, and 10 skipped. That includes the 11 theater tests below, and the 8 YouTube subtitle tests skipped as opt-in. The failure was a stale `options.spec.js` check, fixed: since PR #51, a refused key's message appears under its own button, not in the status line, and the test now also checks it is in view.
 
+Results on 1.3.1, 2026-12-04, rerun after the review fix: of 58 tests, Chromium 48 passed and 10 skipped (the same skips as 1.3.0); Edge logged-out 21 of 21. The new `navigation.spec.js` fails on 1.3.0 and passes on 1.3.1. The test build matched the release ZIP's SHA-256, and `web-ext lint` gave 0 errors and its one known warning. By hand, by the maintainer on macOS:
+
+- **Firefox 161.0.1 (aarch64), new profile, signed out, the 1.3.1 ZIP loaded as a temporary add-on after checking its SHA-256, 2026-12-04:** the options page opened by itself; all three tools on. In a new tab started at `app.dreaming.com`, after choosing French, badges appeared on the video list; on a Dreaming-player video with French subtitles, the theater key and `S` worked, all without a reload. After switching to Spanish inside Dreaming, badges and the watch-page chip showed Spanish ratings, and on a YouTube-served video with CC on, de-emphasis, `S`, and theater mode worked, again without a reload.
+- **Chrome 158.0.8127.108 (arm64), clean data folder (`--user-data-dir`), the 1.3.1 build loaded unpacked, 2026-12-04:** in a new tab started at `app.dreaming.com`, after choosing a language, badges appeared on the video list, and on a video `S` and the theater key worked, without a reload.
+
 Results on 1.3.0, 2026-12-03: of 57 tests, Chromium 47 passed and 10 skipped: the 8 opt-in YouTube subtitle tests, My list (empty for the test account), and the comment box (free accounts cannot comment). Edge logged-out 20 of 20 (`LIVE_BROWSER=edge`). The test build matched the release ZIP's SHA-256, and `web-ext lint` on the package gave 0 errors and its one known warning (Firefox ignores `background.service_worker`). By hand, by the maintainer on macOS, against the theater and YouTube-served items of the live-site list:
 
 - **Chrome 158.0.8127.108 (arm64), premium account, Dreaming's player, 2026-12-02:** theater mode with subtitle de-emphasis, and the reveal key (`S`) toggling; difficulty chip and series range correct with theater mode on and off.
@@ -201,6 +207,7 @@ Results on 1.2.0, 2026-11-17: Chromium 44 passed and 2 skipped; Edge logged-out 
   - the login-gated watch page's sidebar
   - Fill missing only (Dreaming's badges kept, no duplicates)
   - badges switched off
+- **`navigation.spec.js` (1):** a tab that starts at the site root shows the language picker; after choosing French, the Browse page gets badges, and after clicking a video the theater key works, with no page load in between (#56). Fails on 1.3.0.
 - **`tab-refresh.spec.js` (1), in Edge:**
   1. Reload the extension with a Browse tab open.
   2. Change settings through the new service worker.

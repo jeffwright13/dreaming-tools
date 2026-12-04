@@ -422,13 +422,13 @@ describe("difficulty feature", () => {
   });
 
   it("identifies itself for error reports", () => {
-    expect(createDifficultyFeature(location.pathname).name).toBe("difficulty");
+    expect(createDifficultyFeature().name).toBe("difficulty");
   });
 
   it("loads the catalog, enhances the page, and restyles on settings changes", async () => {
     stubCatalog();
     stubObserver();
-    const feature = createDifficultyFeature(location.pathname);
+    const feature = createDifficultyFeature();
 
     await feature.update(ENABLED);
     expect(badge()?.textContent).toBe("41");
@@ -444,7 +444,7 @@ describe("difficulty feature", () => {
     const observer = stubObserver();
     const requestAnimationFrameMock = vi.fn();
     vi.stubGlobal("requestAnimationFrame", requestAnimationFrameMock);
-    await createDifficultyFeature(location.pathname).update(ENABLED);
+    await createDifficultyFeature().update(ENABLED);
 
     expect(observer.observe).toHaveBeenCalledWith(document.body, { childList: true, subtree: true });
     observer.callback();
@@ -459,7 +459,7 @@ describe("difficulty feature", () => {
     stubCatalog();
     stubObserver();
 
-    await createDifficultyFeature(location.pathname).update({ ...DEFAULT_SETTINGS, difficultyEnabled: false });
+    await createDifficultyFeature().update({ ...DEFAULT_SETTINGS, difficultyEnabled: false });
 
     expect(fetch).not.toHaveBeenCalled();
     expect(badge()).toBeNull();
@@ -468,7 +468,7 @@ describe("difficulty feature", () => {
   it("starts when enabled later and stops cleanly when disabled again", async () => {
     stubCatalog();
     const observer = stubObserver();
-    const feature = createDifficultyFeature(location.pathname);
+    const feature = createDifficultyFeature();
     await feature.update({ ...DEFAULT_SETTINGS, difficultyEnabled: false });
 
     await feature.update(ENABLED);
@@ -483,7 +483,7 @@ describe("difficulty feature", () => {
     let resolveFetch;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolveFetch = resolve; })));
     const observer = stubObserver();
-    const feature = createDifficultyFeature(location.pathname);
+    const feature = createDifficultyFeature();
 
     const enabling = feature.update(ENABLED);
     const disabling = feature.update({ ...DEFAULT_SETTINGS, difficultyEnabled: false });
@@ -491,14 +491,17 @@ describe("difficulty feature", () => {
     await Promise.all([enabling, disabling]);
 
     expect(badge()).toBeNull();
-    expect(observer.observe).not.toHaveBeenCalled();
+    // It watches the page from the start, to follow address changes, and
+    // stops watching when switched off.
+    expect(observer.observe).toHaveBeenCalledTimes(1);
+    expect(observer.disconnect).toHaveBeenCalledTimes(1);
   });
 
   it("ends enabled when toggled on, off, and on again while the catalog is downloading", async () => {
     let resolveFetch;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { resolveFetch = resolve; })));
     const observer = stubObserver();
-    const feature = createDifficultyFeature(location.pathname);
+    const feature = createDifficultyFeature();
 
     const updates = [
       feature.update(ENABLED),
@@ -511,14 +514,142 @@ describe("difficulty feature", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(document.querySelectorAll(".ds-difficulty-extension-badge")).toHaveLength(1);
     expect(badge()?.className).toContain("--size-large");
-    expect(observer.observe).toHaveBeenCalledTimes(1);
+    // One watcher left running: started twice, stopped once.
+    expect(observer.observe).toHaveBeenCalledTimes(2);
+    expect(observer.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  // Dreaming changes pages without loading new ones (#56), so the language
+  // is read from the address on every update, not once at startup.
+  describe("following the address without a reload", () => {
+    const FRENCH_CATALOG = { videos: [{ _id: VIDEO_ID, difficultyScore: 1400 }] };
+
+    function stubCatalogs() {
+      vi.stubGlobal("fetch", vi.fn((url) => Promise.resolve({
+        ok: true,
+        json: vi.fn().mockResolvedValue(url.endsWith("/fr.json") ? FRENCH_CATALOG : CATALOG),
+      })));
+    }
+
+    // Run page updates at once instead of on the next animation frame.
+    function runFramesImmediately() {
+      vi.stubGlobal("requestAnimationFrame", (callback) => callback());
+    }
+
+    function navigate(observer, pathname) {
+      window.history.replaceState({}, "", pathname);
+      observer.callback();
+    }
+
+    it("starts on a page with no language and adds badges once the address gains one", async () => {
+      stubCatalogs();
+      runFramesImmediately();
+      const observer = stubObserver();
+      window.history.replaceState({}, "", "/");
+
+      await createDifficultyFeature().update(ENABLED);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(observer.observe).toHaveBeenCalledWith(document.body, { childList: true, subtree: true });
+
+      navigate(observer, "/spanish/library");
+      await vi.waitFor(() => expect(badge()?.textContent).toBe("41"));
+      expect(fetch).toHaveBeenCalledWith("https://app.dreaming.com/videos/prod/es.json", { credentials: "omit" });
+    });
+
+    it("switches to the other language's ratings, downloading each catalog once", async () => {
+      stubCatalogs();
+      runFramesImmediately();
+      const observer = stubObserver();
+      await createDifficultyFeature().update(ENABLED);
+      expect(badge()?.textContent).toBe("41");
+
+      navigate(observer, "/french/library");
+      await vi.waitFor(() => expect(badge()?.textContent).toBe("50"));
+      expect(document.querySelectorAll(".ds-difficulty-extension-badge")).toHaveLength(1);
+
+      navigate(observer, "/spanish/library");
+      await vi.waitFor(() => expect(badge()?.textContent).toBe("41"));
+      expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("removes its badges on a page with no language", async () => {
+      stubCatalogs();
+      runFramesImmediately();
+      const observer = stubObserver();
+      await createDifficultyFeature().update(ENABLED);
+      expect(badge()).not.toBeNull();
+
+      navigate(observer, "/");
+      expect(badge()).toBeNull();
+    });
+
+    it("keeps the new language's ratings when the old catalog finishes downloading last", async () => {
+      const pending = {};
+      vi.stubGlobal("fetch", vi.fn((url) => new Promise((resolve) => {
+        pending[url.endsWith("/fr.json") ? "fr" : "es"] = () => resolve({
+          ok: true,
+          json: vi.fn().mockResolvedValue(url.endsWith("/fr.json") ? FRENCH_CATALOG : CATALOG),
+        });
+      })));
+      runFramesImmediately();
+      const observer = stubObserver();
+      const feature = createDifficultyFeature();
+
+      const enabling = feature.update(ENABLED);
+      navigate(observer, "/french/library");
+      pending.fr();
+      await vi.waitFor(() => expect(badge()?.textContent).toBe("50"));
+      pending.es();
+      await enabling;
+
+      expect(badge()?.textContent).toBe("50");
+      expect(document.querySelectorAll(".ds-difficulty-extension-badge")).toHaveLength(1);
+    });
+
+    it("page changes during a download wait for it once, not once each", async () => {
+      let rejectFetch;
+      vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve, reject) => { rejectFetch = reject; })));
+      runFramesImmediately();
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const observer = stubObserver();
+
+      const enabling = createDifficultyFeature().update(ENABLED);
+      observer.callback();
+      observer.callback();
+      rejectFetch(new Error("offline"));
+      await enabling;
+      await vi.waitFor(() => expect(consoleError).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(consoleError).toHaveBeenCalledTimes(1);
+    });
+
+    it("after a failed download, page changes do not retry it; the next settings update does", async () => {
+      stubCatalog({ ok: false, status: 500 });
+      runFramesImmediately();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const observer = stubObserver();
+      const feature = createDifficultyFeature();
+
+      await feature.update(ENABLED);
+      observer.callback();
+      observer.callback();
+      await Promise.resolve();
+      expect(fetch).toHaveBeenCalledTimes(1);
+
+      fetch.mockResolvedValue({ ok: true, json: vi.fn().mockResolvedValue(CATALOG) });
+      await feature.update(ENABLED);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(badge()?.textContent).toBe("41");
+    });
   });
 
   it("does nothing on an unsupported language path", async () => {
     stubCatalog();
     window.history.replaceState({}, "", "/german/library");
 
-    await createDifficultyFeature(location.pathname).update(ENABLED);
+    await createDifficultyFeature().update(ENABLED);
 
     expect(fetch).not.toHaveBeenCalled();
     expect(badge()).toBeNull();
@@ -528,7 +659,7 @@ describe("difficulty feature", () => {
     stubCatalog({ ok: false, status: 500 });
     stubObserver();
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
-    const feature = createDifficultyFeature(location.pathname);
+    const feature = createDifficultyFeature();
 
     await feature.update(ENABLED);
     expect(consoleError).toHaveBeenCalledWith(
