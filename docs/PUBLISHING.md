@@ -101,7 +101,7 @@ The package process must fail if required files are missing, versions disagree, 
 - [x] Save the submitted ZIP and listing text with the release records.
 - [ ] Address review feedback without weakening permissions, privacy, or security controls.
 - [x] Publish initially to a limited audience if the store supports the desired rollout. Published Unlisted: 1.0.0 approved 2026-11-13, 1.1.0 published 2026-11-15, 1.2.0 published 2026-11-17. Switched to Public with 1.2.0, submitted 2026-11-22; the developer dashboard showed "Published - public" by 2026-12-03. 1.3.0 submitted for review 2026-12-03 and approved 2026-12-04. Store listing: https://chromewebstore.google.com/detail/dreaming-tools/pbjdmcekjgbjjiedeckkbppcchhfngdc
-- [ ] Verify installation from the store on a clean Chrome profile.
+- [x] Verify installation from the store on a clean Chrome profile. Done with 1.3.0 on 2026-12-04, in a separate Chrome data folder (`--user-data-dir`): the options page opened by itself, a tool switched on worked on a Dreaming page, and the theater key worked.
 - [ ] Announce only after store installation and automatic updates are confirmed.
 
 ## 6a. Firefox Add-ons
