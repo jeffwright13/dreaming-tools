@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Dreaming Tools",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Companion tools for Dreaming: difficulty ratings and series ranges, subtitle de-emphasis for listening practice, and a theater mode.",
   "icons": {
     "16": "icons/icon-16.png",
