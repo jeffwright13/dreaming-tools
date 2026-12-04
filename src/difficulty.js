@@ -242,6 +242,11 @@
     // A download that failed is retried on the next settings update or
     // language change, not on every page change.
     let failedLanguage = null;
+    // Languages whose catalog a refresh is already waiting for. Later
+    // refreshes leave it to that one, which applies the settings current
+    // when the catalog arrives: one restyle and one error, not one per page
+    // change during the download.
+    const awaitedLanguages = new Set();
     let observer = null;
     let updateScheduled = false;
 
@@ -296,17 +301,20 @@
       }
 
       if (!indexes) {
-        if (failedLanguage === languageCode && !retry) {
+        if (awaitedLanguages.has(languageCode) || (failedLanguage === languageCode && !retry)) {
           return;
         }
 
         let loaded;
+        awaitedLanguages.add(languageCode);
         try {
           loaded = await getIndexes(languageCode);
         } catch (error) {
           failedLanguage = languageCode;
           console.error("Dreaming Tools could not load the video catalog.", error);
           return;
+        } finally {
+          awaitedLanguages.delete(languageCode);
         }
 
         if (!observer || shownLanguage !== languageCode) {

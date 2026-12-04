@@ -606,6 +606,25 @@ describe("difficulty feature", () => {
       expect(document.querySelectorAll(".ds-difficulty-extension-badge")).toHaveLength(1);
     });
 
+    it("page changes during a download wait for it once, not once each", async () => {
+      let rejectFetch;
+      vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve, reject) => { rejectFetch = reject; })));
+      runFramesImmediately();
+      const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+      const observer = stubObserver();
+
+      const enabling = createDifficultyFeature().update(ENABLED);
+      observer.callback();
+      observer.callback();
+      rejectFetch(new Error("offline"));
+      await enabling;
+      await vi.waitFor(() => expect(consoleError).toHaveBeenCalled());
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(consoleError).toHaveBeenCalledTimes(1);
+    });
+
     it("after a failed download, page changes do not retry it; the next settings update does", async () => {
       stubCatalog({ ok: false, status: 500 });
       runFramesImmediately();

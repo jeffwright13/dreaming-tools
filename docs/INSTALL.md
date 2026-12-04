@@ -45,6 +45,7 @@ To uninstall, select **Remove** on the extension card in `chrome://extensions`, 
 To help test, record the extension version, browser version, operating system, Dreaming language, account type, route, and extension settings. Exercise:
 
 - Spanish and French routes where available
+- Starting a new tab at `app.dreaming.com` (the language picker, if it appears): after choosing a language, badges appear on the video list, and on a video the subtitle and theater keys work, all without reloading the page. Switching language inside Dreaming switches the badges' ratings, also without a reload (#56)
 - Browse with no sort and with each non-difficulty sort (Random, Short, Long, Old, New): Dreaming shows only durations, so extension badges appear in both behaviors
 - Browse sorted by Easy and by Hard: Dreaming's own difficulty badges remain in Fill missing only and are replaced by extension badges in Enhanced everywhere
 - Library History

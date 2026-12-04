@@ -106,7 +106,7 @@ Changes save as soon as you make them; there is no Save button. Open Dreaming ta
 
 ## Manual test checklist
 
-The complete browser/platform matrix and security checks are in [docs/TESTING.md](docs/TESTING.md). At minimum, test both `/spanish/` and `/french/` where content is available and verify badges in:
+The complete browser/platform matrix and security checks are in [docs/TESTING.md](docs/TESTING.md). At minimum, test both `/spanish/` and `/french/` where content is available. Also start one tab at `app.dreaming.com` itself, choose a language, and open a video: the tools must work there without a reload (#56). Verify badges in:
 
 - Library History
 - Library My list videos

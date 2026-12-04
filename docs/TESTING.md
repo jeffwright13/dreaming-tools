@@ -69,6 +69,7 @@ Test these views where available:
 - Series modal cover and episode cards
 - Watch page video and series chips with Dreaming's player and YouTube, including sidebar navigation between videos
 - Spanish and French routes
+- A new tab started at `app.dreaming.com` (the language picker, if shown): after choosing a language and opening a video, badges, subtitle de-emphasis, and the theater key work without a reload; switching language inside Dreaming switches the badges' ratings (#56). Automated in `navigation.spec.js` except the language switch
 - First install (remove the extension, then load it again) opens the options page once; reloading or updating the extension does not
 - With a Dreaming tab open and subtitles on, reload the extension in `chrome://extensions`: without reloading the tab, a settings change still applies, and the reveal key reveals once (not twice, which would show two copies running)
 - Options page, subtitles on: holding the reveal key reveals both previews in Hold mode; in Toggle mode each press (or a click on a preview) toggles and auto-hide applies; after choosing a new key only the new key works, and pressing the current key while choosing records it without revealing
